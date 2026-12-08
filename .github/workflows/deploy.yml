@@ -3,7 +3,8 @@ name: Deploy Pipeline
 on:
   push:
     branches:
-      - '**' 
+      - master  # prod (us-west-2)
+      - dev     # dev (us-east-1)
 
 jobs:
   run-infra:

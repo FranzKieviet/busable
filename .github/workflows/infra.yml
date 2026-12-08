@@ -37,7 +37,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v3
 
-      # master deploys to prod (us-west-2); every other branch deploys to dev (us-east-1)
+      # master deploys to prod (us-west-2); dev deploys to dev (us-east-1)
       - name: Resolve target region
         id: target
         run: |

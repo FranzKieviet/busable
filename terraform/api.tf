@@ -14,8 +14,10 @@ resource "aws_lambda_function" "busable_api" {
     variables = {
       Mongo__ConnectionString = var.mongodb_uri
       Mongo__DatabaseName     = "busable"
-      ASPNETCORE_ENVIRONMENT  = "Production"
-      ASPNETCORE_URLS         = "http://+:8080"
+      # Dev and prod share the database, so each counts searches in its own collection
+      MONGO__SEARCH_STATS_COLLECTION_NAME = local.search_stats_collection
+      ASPNETCORE_ENVIRONMENT              = "Production"
+      ASPNETCORE_URLS                     = "http://+:8080"
     }
   }
 

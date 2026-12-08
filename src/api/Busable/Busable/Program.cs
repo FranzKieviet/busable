@@ -35,6 +35,8 @@ var stopsCollectionName = Environment.GetEnvironmentVariable("MONGO__STOPS_COLLE
 var routesCollectionName = Environment.GetEnvironmentVariable("MONGO__ROUTES_COLLECTION_NAME") ?? "routes";
 // Every region's places live in this collection; the dataloader flags the live copy with is_active
 var placesCollectionName = Environment.GetEnvironmentVariable("MONGO__PLACES_COLLECTION_NAME") ?? "places";
+// Dev and prod keep separate search counts; Terraform sets the name per environment, local runs count as dev
+var searchStatsCollectionName = Environment.GetEnvironmentVariable("MONGO__SEARCH_STATS_COLLECTION_NAME") ?? "search_stats_dev";
 
 builder.Services.AddSingleton<IBusStopsRepository>(sp =>
     new BusStopRepository(
@@ -49,8 +51,15 @@ builder.Services.AddSingleton<IPlacesRepository>(sp =>
         placesCollectionName,
         sp.GetRequiredService<ILogger<PlacesRepository>>()
     ));
+builder.Services.AddSingleton<ISearchStatsRepository>(sp =>
+    new SearchStatsRepository(
+        sp.GetRequiredService<IMongoDatabase>(),
+        searchStatsCollectionName,
+        sp.GetRequiredService<ILogger<SearchStatsRepository>>()
+    ));
 builder.Services.AddScoped<IBusStopsService, BusStopsService>();
 builder.Services.AddScoped<IPlacesService, PlacesService>();
+builder.Services.AddScoped<ISearchStatsService, SearchStatsService>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

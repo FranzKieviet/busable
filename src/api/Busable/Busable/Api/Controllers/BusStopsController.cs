@@ -10,11 +10,13 @@ namespace Busable.Api.Controllers
     {
 
         private readonly IBusStopsService _service;
+        private readonly ISearchStatsService _searchStatsService;
         private readonly ILogger<BusStopsController> _logger;
 
-        public BusStopsController(IBusStopsService service, ILogger<BusStopsController> logger)
+        public BusStopsController(IBusStopsService service, ISearchStatsService searchStatsService, ILogger<BusStopsController> logger)
         {
             _service = service ?? throw new ArgumentNullException(nameof(service));
+            _searchStatsService = searchStatsService ?? throw new ArgumentNullException(nameof(searchStatsService));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _logger.LogInformation("BusStopsController initialized");
         }
@@ -53,6 +55,13 @@ namespace Busable.Api.Controllers
                 ? await _service.GetNearestByLineAsync(nearestBusStopsRequest)
                 : await _service.GetNearestAsync(nearestBusStopsRequest);
             _logger.LogInformation("GetNearestBusStops completed. Returned {Count} stops", response?.BusStops?.Count ?? 0);
+
+            // A uniqueOnly call re-runs the same search with the "one stop per line" filter, so it is not a new search.
+            // Awaited rather than fire-and-forget: Lambda can freeze the process as soon as the response is sent
+            if (!uniqueOnly)
+            {
+                await _searchStatsService.RecordSearchAsync();
+            }
             return Ok(response);
         }
 

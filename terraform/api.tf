@@ -1,6 +1,6 @@
 # The API runs as a Lambda from the same container image, via the Lambda Web Adapter baked into the Dockerfile
 resource "aws_lambda_function" "busable_api" {
-  function_name = "busable-api-${var.branch}"
+  function_name = "${local.project}-api"
   role          = aws_iam_role.api_lambda_role.arn
 
   package_type = "Image"
@@ -54,6 +54,6 @@ resource "aws_lambda_permission" "allow_public_invoke" {
 }
 
 resource "aws_cloudwatch_log_group" "api_logs" {
-  name              = "/aws/lambda/busable-api-${var.branch}"
+  name              = "/aws/lambda/${local.project}-api"
   retention_in_days = 7
 }

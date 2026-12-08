@@ -36,7 +36,7 @@ resource "aws_iam_role_policy" "ingestion_lambda_policy" {
 }
 
 resource "aws_iam_role" "api_lambda_role" {
-  name = "busable-api-lambda-role-${var.branch}"
+  name = "${local.project}-api-lambda-role-${local.global_suffix}"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -58,21 +58,21 @@ resource "aws_iam_role_policy_attachment" "api_lambda_role_policy" {
 }
 
 resource "aws_iam_role" "lambda_role" {
-    name = "dataloader-lambda-role"
+  name = "${local.project}-dataloader-lambda-role-${local.global_suffix}"
 
-    assume_role_policy = jsonencode({
-        Version = "2012-10-17"
-        Statement = [
-            {
-                Action = "sts:AssumeRole"
-                Effect = "Allow"
-                Principal = {
-                    Service = "lambda.amazonaws.com"
-                }
-            }
-        ]
-    })
-    managed_policy_arns = [
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "lambda.amazonaws.com"
+        }
+      }
+    ]
+  })
+  managed_policy_arns = [
     "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
   ]
 }

@@ -1,21 +1,21 @@
 resource "aws_cloudwatch_event_rule" "agency_files_uploaded_rule" {
-  name        = "${local.project_prefix}-gtfs-ingestion-trigger-rule"
+  name        = "${local.project}-gtfs-ingestion-trigger-rule"
   description = "Trigger GTFS ingestion when files are uploaded to the S3 bucket  under triggers/gtfs/"
 
   event_pattern = jsonencode({
-    source = ["aws.s3"]
+    source        = ["aws.s3"]
     "detail-type" = ["Object Created"]
     detail = {
-        bucket = {
+      bucket = {
         name = [aws_s3_bucket.ingestion_bucket.bucket]
-        }
-        object = {
+      }
+      object = {
         key = [{
-            prefix = "triggers/gtfs/"
+          prefix = "triggers/gtfs/"
         }]
-        }
+      }
     }
-})
+  })
 }
 
 resource "aws_cloudwatch_event_target" "lambda" {
@@ -34,11 +34,11 @@ resource "aws_lambda_permission" "allow_eventbridge" {
 
 // Rule for triggering places lambda
 resource "aws_cloudwatch_event_rule" "places_files_uploaded_rule" {
-  name        = "${local.project_prefix}-places-ingestion-trigger-rule"
+  name        = "${local.project}-places-ingestion-trigger-rule"
   description = "Trigger ingestion when files are uploaded to the S3 bucket under triggers/places/"
 
   event_pattern = jsonencode({
-    source = ["aws.s3"]
+    source        = ["aws.s3"]
     "detail-type" = ["Object Created"]
     detail = {
       bucket = {

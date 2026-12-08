@@ -1,10 +1,114 @@
-name: Infra
+name: Terraform Infra
 
 on:
-  push:
-    branches: [master]
+  workflow_call:
+    inputs:
+      working-directory:
+        required: false
+        type: string
+        default: "."
+      project:
+        required: true
+        type: string
+      branch:
+        required: true
+        type: string
+    secrets:
+      AWS_ACCESS_KEY_ID:
+        required: true
+      AWS_SECRET_ACCESS_KEY:
+        required: true
+      MONGODB_URI:
+        required: true
 
 jobs:
   terraform:
-    uses: franzkieviet/infra/.github/workflows/infra.yml@master
-    secrets: inherit
+    runs-on: ubuntu-latest
+
+    env:
+      TF_VAR_mongodb_uri: ${{ secrets.MONGODB_URI }}
+
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      # master deploys to prod (us-west-2); every other branch deploys to dev (us-east-1)
+      - name: Resolve target region
+        id: target
+        run: |
+          BRANCH="${{ inputs.branch }}"
+          if [ -z "$BRANCH" ]; then
+            BRANCH="${{ github.ref_name }}"
+          fi
+          if [ "$BRANCH" = "master" ]; then
+            REGION="us-west-2"
+          else
+            REGION="us-east-1"
+          fi
+          echo "REGION=$REGION" >> $GITHUB_OUTPUT
+          echo "TF_VAR_aws_region=$REGION" >> $GITHUB_ENV
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ steps.target.outputs.REGION }}
+
+      - name: Terraform init
+        run: terraform init -backend-config="key=${{ inputs.project }}/${{ steps.target.outputs.REGION }}/terraform.tfstate"
+
+      - name: Terraform validate
+        run: terraform validate
+
+      # STEP 1: Provision ECR repositories first so Docker has a destination target
+      - name: Provision ECR Repos
+        run: terraform apply -auto-approve -input=false -target=aws_ecr_repository.busable_api -target=aws_ecr_repository.dataloader
+
+      # STEP 2: Log in to ECR
+      - name: Log in to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # STEP 3: Set up Docker Buildx (Ensures x86_64 image target for Fargate / App Runner)
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # STEP 4: Build and Push Docker Image (C# API)
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./src/api/Busable
+          file: ./src/api/Busable/Busable/Dockerfile
+          platforms: linux/amd64
+          push: true
+          no-cache: true
+          provenance: false
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/busable-api:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/busable-api:latest
+
+      # STEP 4b: Build and Push Dataloader Docker Image
+      - name: Build and Push Dataloader Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./dataloaders
+          file: ./dataloaders/Dockerfile
+          platforms: linux/amd64
+          push: true
+          no-cache: true
+          provenance: false
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/busable-dataloader:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/busable-dataloader:latest
+
+      # STEP 5: Run full Terraform Plan & Apply with image_tag variable
+      - name: Terraform Plan
+        run: terraform plan -input=false -var="image_tag=${{ github.sha }}"
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve -input=false -var="image_tag=${{ github.sha }}"

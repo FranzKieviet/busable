@@ -39,7 +39,9 @@ def run_agency_load(agency_id: str, load_id: str) -> dict:
         with download_feed(url, redact(url)) as feed:
             feed.require(REQUIRED_FILES)
             load_runs.renew_lease(db, load_id)
-            docs = build_agency_documents(agency_id, feed)
+            docs = build_agency_documents(agency_id, feed, warnings)
+        for warning in warnings:
+            print(f"Warning: {warning}")
 
         load_runs.renew_lease(db, load_id)
         counts = {name: len(collection_docs) for name, collection_docs in docs.items()}

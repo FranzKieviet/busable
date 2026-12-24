@@ -5,3 +5,4 @@ duckdb
 numpy
 pandas
 requests
+tzdata

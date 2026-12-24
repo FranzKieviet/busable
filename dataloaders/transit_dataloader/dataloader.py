@@ -402,18 +402,37 @@ def process_route_documents(agency, feed):
     return route_docs
 
 
-def build_agency_documents(agency, feed):
-    """Builds the new documents for one agency: {collection name: [documents]}."""
+def build_agency_documents(agency, feed, warnings=None):
+    """
+    Builds the new documents for one agency: {collection name: [documents]}.
+    Agencies on the timetable allowlist also get patterns and trips. Every agency's documents include the patterns
+    and trips collections (empty if not on the list), so a load always replaces all of the agency's data at once.
+    """
+    # Imported here: timetables builds on the helpers in this module
+    from transit_dataloader.timetables import (
+        TIMETABLE_AGENCIES, PATTERNS_COLLECTION_NAME, TRIPS_COLLECTION_NAME, build_timetables,
+    )
+
+    warnings = [] if warnings is None else warnings
     stops = list(process_stops(agency, feed).values())
     routes = list(process_route_documents(agency, feed).values())
-    return {STOPS_COLLECTION_NAME: stops, ROUTES_COLLECTION_NAME: routes}
+    patterns, trips = build_timetables(agency, feed, warnings) if agency in TIMETABLE_AGENCIES else ([], [])
+    return {
+        STOPS_COLLECTION_NAME: stops,
+        ROUTES_COLLECTION_NAME: routes,
+        PATTERNS_COLLECTION_NAME: patterns,
+        TRIPS_COLLECTION_NAME: trips,
+    }
 
 
 def main():
     """Loads the AC Transit feed in data/ straight into Mongo, without a load_runs record. For local testing."""
     data_version = datetime.now().strftime("%Y%m%d_%H%M%S")
+    warnings = []
     with GtfsFeed.from_directory(LOCAL_DATA_DIR / AGENCY) as feed:
-        docs = build_agency_documents(AGENCY, feed)
+        docs = build_agency_documents(AGENCY, feed, warnings)
+    for warning in warnings:
+        print(f"Warning: {warning}")
     load_agency_transit_data(agency=AGENCY, docs_by_collection_name=docs, load_id=data_version)
 
 

@@ -16,6 +16,9 @@ MONGO_DATABASE_NAME = os.getenv("MONGO_DATABASE_NAME", "busable")
 STOPS_COLLECTION_NAME = "stops"
 ROUTES_COLLECTION_NAME = "routes"
 PLACES_COLLECTION_NAME = "places"
+# Full timetables, for agencies on the timetable allowlist (transit_dataloader/timetables.py)
+PATTERNS_COLLECTION_NAME = "patterns"
+TRIPS_COLLECTION_NAME = "trips"
 
 _client = None
 
@@ -61,6 +64,15 @@ def _ensure_transit_indexes(db):
     routes = db[ROUTES_COLLECTION_NAME]
     routes.create_index([("route_id", pymongo.ASCENDING), ("is_active", pymongo.ASCENDING)])
     routes.create_index([("agency", pymongo.ASCENDING), ("is_active", pymongo.ASCENDING)])
+
+    # Timetables (transit_dataloader/timetables.py): patterns through a stop, and trips of a pattern
+    patterns = db[PATTERNS_COLLECTION_NAME]
+    patterns.create_index([("stops.stop_id", pymongo.ASCENDING), ("is_active", pymongo.ASCENDING)])
+    patterns.create_index([("agency", pymongo.ASCENDING), ("is_active", pymongo.ASCENDING)])
+
+    trips = db[TRIPS_COLLECTION_NAME]
+    trips.create_index([("pattern_id", pymongo.ASCENDING), ("is_active", pymongo.ASCENDING)])
+    trips.create_index([("agency", pymongo.ASCENDING), ("is_active", pymongo.ASCENDING)])
 
 
 def _ensure_places_indexes(db):

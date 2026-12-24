@@ -405,23 +405,27 @@ def process_route_documents(agency, feed):
 def build_agency_documents(agency, feed, warnings=None):
     """
     Builds the new documents for one agency: {collection name: [documents]}.
-    Agencies on the timetable allowlist also get patterns and trips. Every agency's documents include the patterns
-    and trips collections (empty if not on the list), so a load always replaces all of the agency's data at once.
+    Every agency gets fares; agencies on the timetable allowlist also get patterns and trips. Every agency's documents
+    include all of these collections (empty where there is nothing), so a load always replaces all of the agency's
+    data at once.
     """
-    # Imported here: timetables builds on the helpers in this module
+    # Imported here: timetables and fares build on the helpers in this module
     from transit_dataloader.timetables import (
         TIMETABLE_AGENCIES, PATTERNS_COLLECTION_NAME, TRIPS_COLLECTION_NAME, build_timetables,
     )
+    from transit_dataloader.fares import FARES_COLLECTION_NAME, build_fares
 
     warnings = [] if warnings is None else warnings
     stops = list(process_stops(agency, feed).values())
     routes = list(process_route_documents(agency, feed).values())
     patterns, trips = build_timetables(agency, feed, warnings) if agency in TIMETABLE_AGENCIES else ([], [])
+    fares = build_fares(agency, feed, routes, warnings)
     return {
         STOPS_COLLECTION_NAME: stops,
         ROUTES_COLLECTION_NAME: routes,
         PATTERNS_COLLECTION_NAME: patterns,
         TRIPS_COLLECTION_NAME: trips,
+        FARES_COLLECTION_NAME: fares,
     }
 
 

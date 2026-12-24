@@ -19,6 +19,8 @@ PLACES_COLLECTION_NAME = "places"
 # Full timetables, for agencies on the timetable allowlist (transit_dataloader/timetables.py)
 PATTERNS_COLLECTION_NAME = "patterns"
 TRIPS_COLLECTION_NAME = "trips"
+# Every agency's fares (transit_dataloader/fares.py)
+FARES_COLLECTION_NAME = "fares"
 
 _client = None
 
@@ -73,6 +75,9 @@ def _ensure_transit_indexes(db):
     trips = db[TRIPS_COLLECTION_NAME]
     trips.create_index([("pattern_id", pymongo.ASCENDING), ("is_active", pymongo.ASCENDING)])
     trips.create_index([("agency", pymongo.ASCENDING), ("is_active", pymongo.ASCENDING)])
+
+    fares = db[FARES_COLLECTION_NAME]
+    fares.create_index([("agency", pymongo.ASCENDING), ("is_active", pymongo.ASCENDING)])
 
 
 def _ensure_places_indexes(db):

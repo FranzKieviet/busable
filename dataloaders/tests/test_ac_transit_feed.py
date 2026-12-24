@@ -45,6 +45,19 @@ def test_trip_1070(ac_transit):
     assert trip["arrivals"][:2] == [37500, 37654]
 
 
+def test_fares(ac_transit):
+    docs, _ = ac_transit
+    fares = {f["fare_id"]: f for f in docs["fares"]}
+    assert len(fares) == 5
+    assert fares["ac-transit_fare_L353"]["one_way_price"] == 300
+    assert fares["ac-transit_fare_T361"]["one_way_price"] == 650
+    assert all(f["daily_cap"] is None for f in fares.values())
+    # Transbay zone fares keep their zones; every route id is a routes document
+    assert fares["ac-transit_fare_L353_E"]["contains_zones"] == ["E"]
+    route_ids = {r["route_id"] for r in docs["routes"]}
+    assert all(set(f["route_ids"]) <= route_ids for f in fares.values())
+
+
 def test_feed_has_expired(ac_transit):
     _, warnings = ac_transit
     assert any("Feed has expired" in w for w in warnings)

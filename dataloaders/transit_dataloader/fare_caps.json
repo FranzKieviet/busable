@@ -1,0 +1,10 @@
+{
+  "_comment": "Daily fare caps, which GTFS does not carry. One entry per fare (agency + GTFS fare_id). daily_cap is whole cents, or null until confirmed; a number needs the source page it was read from and checked_on (YYYYMMDD) for when.",
+  "fares": [
+    { "agency": "ac-transit", "fare_id": "L353", "daily_cap": null, "source": "https://www.actransit.org/fares", "checked_on": null },
+    { "agency": "ac-transit", "fare_id": "L353_E", "daily_cap": null, "source": "https://www.actransit.org/fares", "checked_on": null },
+    { "agency": "ac-transit", "fare_id": "L353_W", "daily_cap": null, "source": "https://www.actransit.org/fares", "checked_on": null },
+    { "agency": "ac-transit", "fare_id": "T361", "daily_cap": null, "source": "https://www.actransit.org/fares", "checked_on": null },
+    { "agency": "ac-transit", "fare_id": "TL361", "daily_cap": null, "source": "https://www.actransit.org/fares", "checked_on": null }
+  ]
+}

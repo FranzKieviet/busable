@@ -3,7 +3,8 @@
     "http": {
       "commandName": "Project",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Dataloader__LocalInvokeUrl": "http://localhost:9000/2015-03-31/functions/function/invocations"
       },
       "dotnetRunMessages": true,
       "launchBrowser": true,
@@ -13,7 +14,8 @@
     "https": {
       "commandName": "Project",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Dataloader__LocalInvokeUrl": "http://localhost:9000/2015-03-31/functions/function/invocations"
       },
       "dotnetRunMessages": true,
       "launchBrowser": true,

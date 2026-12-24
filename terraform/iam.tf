@@ -14,7 +14,6 @@ resource "aws_iam_role_policy" "ingestion_lambda_policy" {
           "s3:DeleteObjectVersion"
         ]
         Resource = [
-          "${aws_s3_bucket.ingestion_bucket.arn}/imports/*",
           "${aws_s3_bucket.ingestion_bucket.arn}/triggers/*"
         ]
       },
@@ -25,7 +24,6 @@ resource "aws_iam_role_policy" "ingestion_lambda_policy" {
         Condition = {
           StringLike = {
             "s3:prefix" = [
-              "imports/*",
               "triggers/*"
             ]
           }
@@ -55,6 +53,23 @@ resource "aws_iam_role" "api_lambda_role" {
 resource "aws_iam_role_policy_attachment" "api_lambda_role_policy" {
   role       = aws_iam_role.api_lambda_role.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+# POST /admin/loads starts a load by invoking the dataloader; the API may invoke that function and nothing else
+resource "aws_iam_role_policy" "api_invoke_dataloader" {
+  name = "AllowInvokeDataloader"
+  role = aws_iam_role.api_lambda_role.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "lambda:InvokeFunction"
+        Resource = aws_lambda_function.dataloader.arn
+      }
+    ]
+  })
 }
 
 resource "aws_iam_role" "lambda_role" {

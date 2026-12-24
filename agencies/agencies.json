@@ -1,0 +1,879 @@
+{
+  "agencies": [
+    {
+      "id": "ac-transit",
+      "display_name": "AC Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=AC"
+    },
+    {
+      "id": "altamont-corridor-express",
+      "display_name": "Altamont Corridor Express",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=CE"
+    },
+    {
+      "id": "amador-transit",
+      "display_name": "Amador Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/amador-ca-us/amador-ca-us.zip"
+    },
+    {
+      "id": "amtrak-san-joaquins",
+      "display_name": "Amtrak San Joaquins",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/sanjoaquins-ca-us/sanjoaquins-ca-us.zip"
+    },
+    {
+      "id": "angel-island-tiburon-ferry",
+      "display_name": "Angel Island Tiburon Ferry",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=AF"
+    },
+    {
+      "id": "arcadia-transit",
+      "display_name": "Arcadia Transit",
+      "gtfs_url": "https://passio3.com/ArcadiaCity/passioTransit/gtfs/google_transit.zip"
+    },
+    {
+      "id": "auburn-transit",
+      "display_name": "Auburn Transit",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-2275/latest.zip"
+    },
+    {
+      "id": "b-line",
+      "display_name": "Butte Regional Transit (B-Line)",
+      "gtfs_url": "https://planmyride.blinetransit.com/gtfsrealtime/google_transit.zip"
+    },
+    {
+      "id": "baldwin-park-transit",
+      "display_name": "Baldwin Park Transit",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-2247/latest.zip"
+    },
+    {
+      "id": "bay-area-rapid-transit",
+      "display_name": "Bay Area Rapid Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=BA"
+    },
+    {
+      "id": "beach-cities-transit",
+      "display_name": "Beach Cities Transit",
+      "gtfs_url": "https://redondobeachbct.com/gtfs"
+    },
+    {
+      "id": "beaumont-transit",
+      "display_name": "Beaumont Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/beaumont-ca-us/beaumont-ca-us.zip"
+    },
+    {
+      "id": "bellflower-bus",
+      "display_name": "Bellflower Bus",
+      "gtfs_url": "https://gtfs.remix.com/CalITP.zip"
+    },
+    {
+      "id": "big-blue-bus",
+      "display_name": "Big Blue Bus",
+      "gtfs_url": "http://gtfs.bigbluebus.com/current.zip"
+    },
+    {
+      "id": "blossom-express",
+      "display_name": "Blossom Express",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/blossomexpress-ca-us/blossomexpress-ca-us.zip"
+    },
+    {
+      "id": "burbankbus",
+      "display_name": "BurbankBus",
+      "gtfs_url": "https://rideburbankbus.com/gtfs"
+    },
+    {
+      "id": "calaveras-transit",
+      "display_name": "Calaveras Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/calaveras-ca-us/calaveras-ca-us.zip"
+    },
+    {
+      "id": "caltrain",
+      "display_name": "Caltrain",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=CT"
+    },
+    {
+      "id": "capitol-corridor-joint-powers-authority",
+      "display_name": "Capitol Corridor Joint Powers Authority",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=AM"
+    },
+    {
+      "id": "carson-transportation-services",
+      "display_name": "Carson Transportation Services",
+      "gtfs_url": "https://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/11488/CTSGTSFFeedFiles(1.3.24).zip"
+    },
+    {
+      "id": "catalina-express",
+      "display_name": "Catalina Express",
+      "gtfs_url": "https://gitlab.com/LACMTA/gtfs_lax/-/archive/master/gtfs_lax-master.zip?path=catalina_express"
+    },
+    {
+      "id": "cerritos-on-wheels",
+      "display_name": "Cerritos On Wheels",
+      "gtfs_url": "https://passio3.com/cerritos/passioTransit/gtfs/google_transit.zip"
+    },
+    {
+      "id": "chapman-university",
+      "display_name": "Chapman University",
+      "gtfs_url": "https://passio3.com/chapman/passioTransit/gtfs/google_transit.zip"
+    },
+    {
+      "id": "city-of-banning-transit",
+      "display_name": "City of Banning Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/banning-ca-us/banning-ca-us.zip"
+    },
+    {
+      "id": "city-of-camarillo",
+      "display_name": "City of Camarillo",
+      "gtfs_url": "https://govcbus.com/gtfs"
+    },
+    {
+      "id": "city-of-irvine",
+      "display_name": "City of Irvine",
+      "gtfs_url": "https://passio3.com/irvine/passioTransit/gtfs/google_transit.zip"
+    },
+    {
+      "id": "city-of-madera",
+      "display_name": "City of Madera",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/cityofmadera-ca-us/cityofmadera-ca-us.zip"
+    },
+    {
+      "id": "city-of-manteca",
+      "display_name": "City of Manteca",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/manteca-ca-us/manteca-ca-us.zip"
+    },
+    {
+      "id": "city-of-san-luis-obispo-transit",
+      "display_name": "City of San Luis Obispo Transit",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-44/latest.zip"
+    },
+    {
+      "id": "city-of-santa-clarita-transit",
+      "display_name": "City of Santa Clarita Transit",
+      "gtfs_url": "http://apps.santaclaritatransit.com/rtt/public/utility/gtfs.aspx"
+    },
+    {
+      "id": "city-of-south-san-francisco",
+      "display_name": "City of South San Francisco",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SS"
+    },
+    {
+      "id": "city-of-tracy-flex",
+      "display_name": "City of Tracy (Flex)",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/tracy-ca-us/tracy-ca-us--flex-v2.zip"
+    },
+    {
+      "id": "clovis-transit",
+      "display_name": "Clovis Transit",
+      "gtfs_url": "https://passio3.com/clovis/passioTransit/gtfs/google_transit.zip"
+    },
+    {
+      "id": "commerce-municipal-bus-lines",
+      "display_name": "Commerce Municipal Bus Lines",
+      "gtfs_url": "https://citycommbus.com/gtfs"
+    },
+    {
+      "id": "commuteorg-shuttles",
+      "display_name": "Commute.org Shuttles",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=CM"
+    },
+    {
+      "id": "corona-cruiser",
+      "display_name": "Corona Cruiser",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/corona-ca-us/corona-ca-us.zip"
+    },
+    {
+      "id": "county-connection",
+      "display_name": "County Connection",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=CC"
+    },
+    {
+      "id": "cudahy-area-rapid-transit",
+      "display_name": "Cudahy Area Rapid Transit",
+      "gtfs_url": "https://www.cityofcudahy.com/DocumentCenter/View/2041"
+    },
+    {
+      "id": "culver-city-bus",
+      "display_name": "Culver City Bus",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-38/latest.zip"
+    },
+    {
+      "id": "dana-point-trolley",
+      "display_name": "Dana Point Trolley",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-2361/latest.zip"
+    },
+    {
+      "id": "delano-area-rapid-transit",
+      "display_name": "Delano Area Rapid Transit",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/delano-ca-us/delano-ca-us.zip"
+    },
+    {
+      "id": "devils-postpile-national-monument-reds-meadow-shuttle",
+      "display_name": "Reds Meadow Shuttle (Devils Postpile)",
+      "gtfs_url": "https://www.nps.gov/external-resources/gtfs/depo/reds-meadow-shuttle.zip"
+    },
+    {
+      "id": "dumbarton-express-consortium",
+      "display_name": "Dumbarton Express Consortium",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=DE"
+    },
+    {
+      "id": "eastern-sierra-transit",
+      "display_name": "Eastern Sierra Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/easternsierra-ca-us/easternsierra-ca-us.zip"
+    },
+    {
+      "id": "el-dorado-transit",
+      "display_name": "El Dorado Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/eldoradotransit-ca-us/eldoradotransit-ca-us.zip"
+    },
+    {
+      "id": "el-monte-transit",
+      "display_name": "El Monte Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/elmonte-ca-us/elmonte-ca-us.zip"
+    },
+    {
+      "id": "emery-express",
+      "display_name": "Emery Express",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=EE"
+    },
+    {
+      "id": "emery-go-round",
+      "display_name": "Emery Go-Round",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=EM"
+    },
+    {
+      "id": "etrans",
+      "display_name": "eTrans",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/escalon-ca-us/escalon-ca-us.zip"
+    },
+    {
+      "id": "fast",
+      "display_name": "FAST (Fairfield and Suisun Transit)",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=FS"
+    },
+    {
+      "id": "fax",
+      "display_name": "Fresno Area Express (FAX)",
+      "gtfs_url": "https://gis4u.fresno.gov/downloads/fax_gtfs.zip"
+    },
+    {
+      "id": "fcrta",
+      "display_name": "Fresno County Rural Transit Agency (FCRTA)",
+      "gtfs_url": "https://rapid.nationalrtap.org/GTFSFileManagement/UserUploadFiles/7869/google_transit.zip"
+    },
+    {
+      "id": "foothill-transit",
+      "display_name": "Foothill Transit",
+      "gtfs_url": "https://foothilltransit.rideralerts.com/myStop/GTFS-Zip.ashx"
+    },
+    {
+      "id": "fresno-state-university",
+      "display_name": "Fresno State University",
+      "gtfs_url": "https://files.mobilitydatabase.org/tld-4461/latest.zip"
+    },
+    {
+      "id": "get",
+      "display_name": "Golden Empire Transit District (GET)",
+      "gtfs_url": "http://eta.getbus.org/rtt/public/utility/gtfs.aspx"
+    },
+    {
+      "id": "glendora-transportation-division",
+      "display_name": "Glendora Transportation Division",
+      "gtfs_url": "https://www.cityofglendora.gov/files/assets/city/v/3/recreation-amp-human-services/transportation/documents/gtfs-6-2025.zip"
+    },
+    {
+      "id": "glenn-transit-service",
+      "display_name": "Glenn Transit Service",
+      "gtfs_url": "https://cdn.hibuwebsites.com/af26dd3d53e046cf8ce6ac6dc92e7b14/files/uploaded/glenn-county-transit-service-google-transit-2026-01.zip"
+    },
+    {
+      "id": "gold-coast-transit",
+      "display_name": "Gold Coast Transit",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-32/latest.zip"
+    },
+    {
+      "id": "golden-gate-ferry",
+      "display_name": "Golden Gate Ferry",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=GF"
+    },
+    {
+      "id": "golden-gate-transit",
+      "display_name": "Golden Gate Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=GG"
+    },
+    {
+      "id": "grapeline",
+      "display_name": "GrapeLine",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-83/latest.zip"
+    },
+    {
+      "id": "gtrans",
+      "display_name": "GTrans",
+      "gtfs_url": "https://ridegtrans.com/gtfs.zip"
+    },
+    {
+      "id": "guadalupe-flyer",
+      "display_name": "Guadalupe Flyer",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/guadalupeflyer-ca-us/guadalupeflyer-ca-us.zip"
+    },
+    {
+      "id": "humboldt-transit-authority",
+      "display_name": "Humboldt Transit Authority",
+      "gtfs_url": "https://hta.optibus.co/public_api/v1/feeds/gtfs"
+    },
+    {
+      "id": "huntington-park-express",
+      "display_name": "Huntington Park Express",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-2648/latest.zip"
+    },
+    {
+      "id": "i-line-shuttle",
+      "display_name": "I-Line Shuttle",
+      "gtfs_url": "https://www.cityofinglewood.org/gtfs"
+    },
+    {
+      "id": "imperial-valley-transit",
+      "display_name": "Imperial Valley Transit",
+      "gtfs_url": "https://files.mobilitydatabase.org/tld-5547/latest.zip"
+    },
+    {
+      "id": "kern-transit",
+      "display_name": "Kern Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/kerncounty-ca-us/kerncounty-ca-us.zip"
+    },
+    {
+      "id": "kings-area-rural-transit",
+      "display_name": "Kings Area Rural Transit",
+      "gtfs_url": "http://kart.connexionz.net/rtt/public/utility/gtfs.aspx"
+    },
+    {
+      "id": "la-metro-bus",
+      "display_name": "LA Metro Bus",
+      "gtfs_url": "https://gitlab.com/LACMTA/gtfs_bus/raw/master/gtfs_bus.zip"
+    },
+    {
+      "id": "la-metro-rail",
+      "display_name": "LA Metro Rail",
+      "gtfs_url": "https://gitlab.com/LACMTA/gtfs_rail/raw/master/gtfs_rail.zip"
+    },
+    {
+      "id": "lawndale-beat",
+      "display_name": "Lawndale Beat",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/cityoflawndale-ca-us/cityoflawndale-ca-us.zip"
+    },
+    {
+      "id": "lbt",
+      "display_name": "Laguna Beach Transit (LBT)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/lagunabeach-ca-us/lagunabeach-ca-us.zip"
+    },
+    {
+      "id": "livermore-amador-valley-transit-authority",
+      "display_name": "Livermore Amador Valley Transit Authority",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=WH"
+    },
+    {
+      "id": "long-beach-transit",
+      "display_name": "Long Beach Transit",
+      "gtfs_url": "https://drive.google.com/uc?export=download&id=1869EVa1z6m_iD6QmvRXyTHtYiaSUBROl"
+    },
+    {
+      "id": "los-angeles-county-department-of-public-works",
+      "display_name": "Los Angeles County Department of Public Works (the LINK and shuttles)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/dpwlacounty-ca-us/dpwlacounty-ca-us.zip"
+    },
+    {
+      "id": "los-angeles-county-shuttles",
+      "display_name": "Los Angeles County Shuttles",
+      "gtfs_url": "https://gitlab.com/LACMTA/gtfs_lax/-/archive/master/gtfs_lax-master.zip?path=la_county"
+    },
+    {
+      "id": "los-angeles-department-of-transportation-ladot-bus",
+      "display_name": "LADOT Bus",
+      "gtfs_url": "https://ladotbus.com/gtfs"
+    },
+    {
+      "id": "lrb",
+      "display_name": "Lassen Rural Bus (LRB)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/lassen-ca-us/lassen-ca-us.zip"
+    },
+    {
+      "id": "lta",
+      "display_name": "Lake Transit Authority (LTA)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/laketransit-ca-us/laketransit-ca-us.zip"
+    },
+    {
+      "id": "madera-county-transit",
+      "display_name": "Madera County Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/maderactc-ca-us/maderactc-ca-us.zip"
+    },
+    {
+      "id": "manteca-transit-flex",
+      "display_name": "Manteca Transit (Flex)",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/manteca-ca-us/manteca-ca-us--flex-v2.zip"
+    },
+    {
+      "id": "marin-transit",
+      "display_name": "Marin Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=MA"
+    },
+    {
+      "id": "maywood-express-shuttle",
+      "display_name": "Maywood Express Shuttle",
+      "gtfs_url": "https://files.mobilitydatabase.org/tld-4782/latest.zip"
+    },
+    {
+      "id": "mendocino-transit-authority",
+      "display_name": "Mendocino Transit Authority",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/mendocino-ca-us/mendocino-ca-us.zip"
+    },
+    {
+      "id": "metrolink",
+      "display_name": "Metrolink",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-96/latest.zip"
+    },
+    {
+      "id": "mission-bay-tma",
+      "display_name": "Mission Bay TMA",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=MB"
+    },
+    {
+      "id": "mission-viejo",
+      "display_name": "Mission Viejo",
+      "gtfs_url": "https://mvshuttle.ridesystems.net/Secure/Admin/Reports/GTFSDownload.aspx"
+    },
+    {
+      "id": "montebello-bus-lines",
+      "display_name": "Montebello Bus Lines",
+      "gtfs_url": "https://mbl.rideralerts.com/infopoint/gtfs-zip.ashx"
+    },
+    {
+      "id": "moorpark-city-transit",
+      "display_name": "Moorpark City Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/moorparkcitytransit-ca-us/moorparkcitytransit-ca-us.zip"
+    },
+    {
+      "id": "morongo-basin-transit-authority",
+      "display_name": "Morongo Basin Transit Authority",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/morongobasin-ca-us/morongobasin-ca-us.zip"
+    },
+    {
+      "id": "mountain-transit",
+      "display_name": "Mountain Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/bigbear-ca-us/bigbear-ca-us.zip"
+    },
+    {
+      "id": "mountain-view-community-shuttle",
+      "display_name": "Mountain View Community Shuttle",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=MC"
+    },
+    {
+      "id": "move-stanislaus-flex",
+      "display_name": "MOVE Stanislaus (Flex)",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/movestanislaus-ca-us/movestanislaus-ca-us--flex-v2.zip"
+    },
+    {
+      "id": "mst",
+      "display_name": "Monterey-Salinas Transit (MST)",
+      "gtfs_url": "https://www.mst.org/google/google_transit.zip"
+    },
+    {
+      "id": "mvgo",
+      "display_name": "MVgo",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=MV"
+    },
+    {
+      "id": "nctd",
+      "display_name": "North County Transit District (NCTD)",
+      "gtfs_url": "https://lfportal.nctd.org/staticGTFS/google_transit.zip"
+    },
+    {
+      "id": "needles-area-transit",
+      "display_name": "Needles Area Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/needles-ca-us/needles-ca-us.zip"
+    },
+    {
+      "id": "nevada-county-connects",
+      "display_name": "Nevada County Connects (Gold Country Stage)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/goldcountrystage-ca-us/goldcountrystage-ca-us.zip"
+    },
+    {
+      "id": "north-lake-tahoe-express",
+      "display_name": "North Lake Tahoe Express",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/nlte-nv-us/nlte-nv-us.zip"
+    },
+    {
+      "id": "norwalk-transit-system",
+      "display_name": "Norwalk Transit System",
+      "gtfs_url": "https://nts.rideralerts.com/InfoPoint/gtfs-zip.ashx"
+    },
+    {
+      "id": "octa",
+      "display_name": "Orange County Transportation Authority (OCTA)",
+      "gtfs_url": "https://www.octa.net/current/google_transit.zip"
+    },
+    {
+      "id": "omnitrans",
+      "display_name": "OmniTrans",
+      "gtfs_url": "http://www.omnitrans.org/google/google_transit.zip"
+    },
+    {
+      "id": "palo-verde-valley-transit-agency",
+      "display_name": "Palo Verde Valley Transit Agency",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/paloverde-valley-ca-us/paloverde-valley-ca-us.zip"
+    },
+    {
+      "id": "pasadena-transit",
+      "display_name": "Pasadena Transit",
+      "gtfs_url": "http://rt.pasadenatransit.net/rtt/public/utility/gtfs.aspx"
+    },
+    {
+      "id": "petaluma",
+      "display_name": "Petaluma Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=PE"
+    },
+    {
+      "id": "placer-county-transit",
+      "display_name": "Placer County Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/placercounty-ca-us/placercounty-ca-us.zip"
+    },
+    {
+      "id": "plumas-transit",
+      "display_name": "Plumas Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/plumas-ca-us/plumas-ca-us.zip"
+    },
+    {
+      "id": "presidio-go",
+      "display_name": "Presidio Go",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=PG"
+    },
+    {
+      "id": "pvpta",
+      "display_name": "Palos Verdes Peninsula Transit Authority (PVPTA)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/pvpta-ca-us/pvpta-ca-us.zip"
+    },
+    {
+      "id": "rct",
+      "display_name": "Redwood Coast Transit (RCT)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/delnorte-ca-us/delnorte-ca-us.zip"
+    },
+    {
+      "id": "redding-area-bus-authority-flex",
+      "display_name": "Redding Area Bus Authority (Flex)",
+      "gtfs_url": "https://rabagtfs.z5.web.core.windows.net/rabagtfs_flex.zip"
+    },
+    {
+      "id": "redding-area-bus-authority",
+      "display_name": "Redding Area Bus Authority",
+      "gtfs_url": "https://gtfs.remix.com/redding_area_bus_authority.zip"
+    },
+    {
+      "id": "relaxsan",
+      "display_name": "reLAXsan",
+      "gtfs_url": "https://relaxsan.s3.amazonaws.com/gtfs.zip"
+    },
+    {
+      "id": "rio-vista-delta-breeze",
+      "display_name": "Rio Vista Delta Breeze",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=RV"
+    },
+    {
+      "id": "rosemead-explorer",
+      "display_name": "Rosemead Explorer",
+      "gtfs_url": "https://passio3.com/rosemead/passioTransit/gtfs/google_transit.zip"
+    },
+    {
+      "id": "roseville-transit",
+      "display_name": "Roseville Transit",
+      "gtfs_url": "https://iportal.sacrt.com/gtfs/Roseville/google_transit.zip"
+    },
+    {
+      "id": "rta",
+      "display_name": "Riverside Transit Agency",
+      "gtfs_url": "http://www.riversidetransit.com/google_transit.zip"
+    },
+    {
+      "id": "sacrt",
+      "display_name": "Sacramento Regional Transit (SacRT)",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-2137/latest.zip"
+    },
+    {
+      "id": "samtrans",
+      "display_name": "SamTrans",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SM"
+    },
+    {
+      "id": "san-clemente-trolley",
+      "display_name": "San Clemente Trolley",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-2362/latest.zip"
+    },
+    {
+      "id": "san-francisco-bay-ferry",
+      "display_name": "San Francisco Bay Ferry",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SB"
+    },
+    {
+      "id": "san-francisco-municipal-transportation-agency",
+      "display_name": "San Francisco Municipal Transportation Agency",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SF"
+    },
+    {
+      "id": "san-francisco-recreation-and-parks",
+      "display_name": "San Francisco Recreation and Parks",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=GP"
+    },
+    {
+      "id": "san-joaquin-regional-transit-district-flex",
+      "display_name": "San Joaquin RTD (Flex)",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/sanjoaquin-ca-us/sanjoaquin-ca-us--flex-v2.zip"
+    },
+    {
+      "id": "san-joaquin-rtd",
+      "display_name": "San Joaquin Regional Transit District (RTD)",
+      "gtfs_url": "http://sjrtd.com/RTD-GTFS/RTD-GTFS.zip"
+    },
+    {
+      "id": "san-leandro-links",
+      "display_name": "San Leandro LINKS",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SL"
+    },
+    {
+      "id": "santa-clarita-transit",
+      "display_name": "Santa Clarita Transit",
+      "gtfs_url": "https://gitlab.com/LACMTA/gtfs_lax/-/archive/master/gtfs_lax-master.zip?path=santa_clarita"
+    },
+    {
+      "id": "santa-maria-area-transit",
+      "display_name": "Santa Maria Area Transit",
+      "gtfs_url": "https://smrt.tripshot.com/v1/gtfs.zip?regionId=CA558DDC-D7F2-4B48-9CAC-DEEA1134F820"
+    },
+    {
+      "id": "santa-ynez-valley-transit",
+      "display_name": "Santa Ynez Valley Transit",
+      "gtfs_url": "http://mjcaction.com/MJC_GTFS_Public/syvt_google_transit.zip"
+    },
+    {
+      "id": "santarosa",
+      "display_name": "Santa Rosa CityBus",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SR"
+    },
+    {
+      "id": "sbce",
+      "display_name": "San Benito County Express (SBCE)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/sanbenitocounty-ca-us/sanbenitocounty-ca-us.zip"
+    },
+    {
+      "id": "sbmtd",
+      "display_name": "Santa Barbara Metropolitan Transit District (MTD)",
+      "gtfs_url": "http://sbmtd.gov/google_transit/feed.zip"
+    },
+    {
+      "id": "scmtd",
+      "display_name": "Santa Cruz Metro (SCMTD)",
+      "gtfs_url": "https://developer.scmetro.org/gtfs.zip"
+    },
+    {
+      "id": "sdmts",
+      "display_name": "San Diego Metropolitan Transit System (MTS)",
+      "gtfs_url": "https://www.sdmts.com/google_transit_files/google_transit.zip"
+    },
+    {
+      "id": "sequoia-kings-canyon-national-parks-giant-forest-shuttle",
+      "display_name": "Giant Forest Shuttle (Sequoia & Kings Canyon)",
+      "gtfs_url": "https://www.nps.gov/external-resources/gtfs/seki/giant-forest-shuttle.zip"
+    },
+    {
+      "id": "sfo-airport",
+      "display_name": "SFO Airport",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SI"
+    },
+    {
+      "id": "simi-valley-transit",
+      "display_name": "Simi Valley Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/simivalley-ca-us/simivalley-ca-us.zip"
+    },
+    {
+      "id": "siskiyou-county",
+      "display_name": "Siskiyou County",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/siskiyou-ca-us/siskiyou-ca-us.zip"
+    },
+    {
+      "id": "slorta",
+      "display_name": "San Luis Obispo Regional Transit Authority (SLORTA)",
+      "gtfs_url": "http://slo.connexionz.net/rtt/public/resource/gtfs.zip"
+    },
+    {
+      "id": "solano-transportation-authority",
+      "display_name": "Solano Transportation Authority",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SE"
+    },
+    {
+      "id": "soltrans",
+      "display_name": "SolTrans",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=ST"
+    },
+    {
+      "id": "sonoma-marin-area-rail-transit",
+      "display_name": "Sonoma-Marin Area Rail Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SA"
+    },
+    {
+      "id": "sonoma",
+      "display_name": "Sonoma County Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SO"
+    },
+    {
+      "id": "south-county-transit-link",
+      "display_name": "South County Transit Link",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-2203/latest.zip"
+    },
+    {
+      "id": "spirit-bus",
+      "display_name": "Spirit Bus",
+      "gtfs_url": "https://passio3.com/montereyp/passioTransit/gtfs/google_transit.zip"
+    },
+    {
+      "id": "start",
+      "display_name": "Stanislaus Regional Transit (StaRT)",
+      "gtfs_url": "https://stanrta.rideralerts.com/InfoPoint/gtfs-zip.ashx"
+    },
+    {
+      "id": "sunline-transit-agency",
+      "display_name": "SunLine Transit Agency",
+      "gtfs_url": "https://files.mobilitydatabase.org/tld-461/latest.zip"
+    },
+    {
+      "id": "tahoe-transportation-district",
+      "display_name": "Tahoe Transportation District",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/tahoe-ca-us/tahoe-ca-us.zip"
+    },
+    {
+      "id": "tart-placer-county",
+      "display_name": "Tahoe Area Regional Transit (TART)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/laketahoe-ca-us/laketahoe-ca-us.zip"
+    },
+    {
+      "id": "tcat",
+      "display_name": "Tulare County Area Transit (TCAT)",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/tcrta-ca-us/tcrta-ca-us.zip"
+    },
+    {
+      "id": "the-bus",
+      "display_name": "Merced County Transit (The Bus)",
+      "gtfs_url": "https://thebuslive.com/gtfs"
+    },
+    {
+      "id": "the-santa-cruzer",
+      "display_name": "The Santa Cruzer",
+      "gtfs_url": "https://www.pinpointavl.com/santacruzer.zip"
+    },
+    {
+      "id": "thousand-oaks-transit-kanan-shuttle",
+      "display_name": "Thousand Oaks Transit - Kanan Shuttle",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/kananshuttle-ca-us/kananshuttle-ca-us.zip"
+    },
+    {
+      "id": "thousand-oaks-transit",
+      "display_name": "Thousand Oaks Transit",
+      "gtfs_url": "https://data.trilliumtransit.com/gtfs/thousandoaks-ca-us/thousandoaks-ca-us.zip"
+    },
+    {
+      "id": "tracer",
+      "display_name": "City of Tracy (TRACER)",
+      "gtfs_url": "https://s3.amazonaws.com/etatransit.gtfs/tracer.etaspot.net/gtfs.zip"
+    },
+    {
+      "id": "trax",
+      "display_name": "Tehama Rural Area Express (TRAX)",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/tehama-ca-us/tehama-ca-us.zip"
+    },
+    {
+      "id": "treasure-island-ferry",
+      "display_name": "Treasure Island Ferry",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=TF"
+    },
+    {
+      "id": "tri-delta-transit",
+      "display_name": "Tri Delta Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=3D"
+    },
+    {
+      "id": "trinity-transit",
+      "display_name": "Trinity Transit",
+      "gtfs_url": "https://gtfs.remix.com/trinity_county_ca.zip"
+    },
+    {
+      "id": "turlock-transit",
+      "display_name": "Turlock Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/turlock-ca-us/turlock-ca-us.zip"
+    },
+    {
+      "id": "ucsc-transportation-and-parking-services",
+      "display_name": "UCSC Transportation and Parking Services",
+      "gtfs_url": "https://pinpointavl.com/TAPS-GTFS.zip"
+    },
+    {
+      "id": "union-city-transit",
+      "display_name": "Union City Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=UC"
+    },
+    {
+      "id": "unitrans",
+      "display_name": "Unitrans",
+      "gtfs_url": "https://unitrans.ucdavis.edu/media/gtfs/Unitrans_GTFS.zip"
+    },
+    {
+      "id": "vacaville-city-coach",
+      "display_name": "Vacaville City Coach",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=VC"
+    },
+    {
+      "id": "ventura-county-transportation-commission",
+      "display_name": "Ventura County Transportation Commission",
+      "gtfs_url": "https://www.goventura.org/wp-content/uploads/2026/02/20260213-GMV_Schedule.zip"
+    },
+    {
+      "id": "vine-transit",
+      "display_name": "VINE Transit",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=VN"
+    },
+    {
+      "id": "visalia-transit",
+      "display_name": "Visalia Transit",
+      "gtfs_url": "https://files.mobilitydatabase.org/ntd-90091/latest.zip"
+    },
+    {
+      "id": "vta",
+      "display_name": "VTA",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=SC"
+    },
+    {
+      "id": "westcat-western-contra-costa",
+      "display_name": "WestCat (Western Contra Costa)",
+      "gtfs_url": "https://api.511.org/transit/datafeeds?operator_id=WC"
+    },
+    {
+      "id": "yarts",
+      "display_name": "Yosemite Area Regional Transportation System (YARTS)",
+      "gtfs_url": "https://www.planeteria.com/gtfs/yosemite-ca-us/yosemite-ca-us-gtfs.zip"
+    },
+    {
+      "id": "yolobus",
+      "display_name": "Yolo County Transportation District (Yolobus)",
+      "gtfs_url": "https://files.mobilitydatabase.org/mdb-1295/latest.zip"
+    },
+    {
+      "id": "yosemite-national-park-mariposa-grove-shuttle-service",
+      "display_name": "Yosemite Mariposa Grove Shuttle",
+      "gtfs_url": "https://www.nps.gov/external-resources/gtfs/yose/mariposa-grove-shuttle-service.zip"
+    },
+    {
+      "id": "yosemite-national-park-yosemite-valley-shuttle",
+      "display_name": "Yosemite Valley Shuttle",
+      "gtfs_url": "https://www.nps.gov/external-resources/gtfs/yose/yosemite-valley-shuttle.zip"
+    },
+    {
+      "id": "yuba-sutter-transit",
+      "display_name": "Yuba-Sutter Transit",
+      "gtfs_url": "http://data.trilliumtransit.com/gtfs/yubasutter-ca-us/yubasutter-ca-us.zip"
+    }
+  ]
+}

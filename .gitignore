@@ -59,3 +59,4 @@ dataloaders/*/
 !dataloaders/transit_dataloader/
 !dataloaders/place_dataloader/
 !dataloaders/lib/
+!dataloaders/tests/

@@ -32,5 +32,30 @@ services:
     volumes:
       - mongo-data:/data/db
 
+  # The dataloader image, run the way Lambda runs it: the base image's runtime interface emulator serves the
+  # Lambda invoke API on port 9000, and the API in Development posts load events there (Dataloader:LocalInvokeUrl).
+  # Only started on request:  docker compose --profile loader up -d --build
+  # See scripts/README.md for the whole local flow.
+  dataloader:
+    profiles: ["loader"]
+    build:
+      context: ../dataloaders
+      additional_contexts:
+        agencies: ../agencies
+    image: busable-dataloader:local
+    container_name: busable-local-dataloader
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "9000:8080"
+    environment:
+      # Always the local Mongo in this file, never Atlas
+      MONGO_URI: mongodb://admin:devpassword@busable-local-mongo:27017/?directConnection=true&authSource=admin
+      MONGO_DATABASE_NAME: ${MONGO_DATABASE_NAME:-busable}
+      # Needed for Bay Area agencies (511.org); pass it from your shell, never commit it
+      GTFS_511_API_KEY: ${GTFS_511_API_KEY:-}
+      AWS_LAMBDA_FUNCTION_TIMEOUT: "900"
+
 volumes:
   mongo-data:

@@ -70,6 +70,9 @@ namespace Busable.Api.Auth
                             // Cognito access tokens have no "aud" claim; client_id is checked below instead
                             ValidateAudience = false,
                             ClockSkew = TimeSpan.FromMinutes(1),
+                            // With MapInboundClaims off, User.Identity.Name would read a claim Cognito never sends;
+                            // its access tokens carry the user name in "username" (recorded as requested_by on loads)
+                            NameClaimType = "username",
                         };
                         options.Events = new JwtBearerEvents
                         {

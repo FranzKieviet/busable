@@ -25,8 +25,10 @@ its base image, and the API (in Development) posts the same event to it.
    Mongo__ConnectionString="mongodb://admin:devpassword@localhost:27017/?directConnection=true&authSource=admin" dotnet run --launch-profile http
    ```
 
-   In Development, outside Lambda, every request is signed in as a fake admin, so the admin endpoints work
-   without OAuth. In any other environment they return 401.
+   In Development, outside Lambda, every request is signed in as a fake user in the `busable` and
+   `busable-admin` groups, so no token is needed locally. Anywhere else, every endpoint except `/health`
+   needs a Cognito access token from franzkieviet-infra (see its README), and `admin/*` also needs the
+   `busable-admin` group. Outside Development the API refuses to start without `Auth__Issuer` and `Auth__ClientId`.
 
 3. Start a load and poll it:
 
@@ -47,7 +49,23 @@ MONGO_URI="mongodb://admin:devpassword@localhost:27017/?directConnection=true&au
 
 This reads `dataloaders/transit_dataloader/data/ac-transit` and swaps it in directly, without a `load_runs` record.
 
+## Calling a deployed API
+
+```sh
+TOKEN_URL=$(aws ssm get-parameter --region us-west-2 --name /auth/token-url --query Parameter.Value --output text)
+TOKEN=$(curl -s -X POST "$TOKEN_URL" -d grant_type=password \
+  --data-urlencode username=you@example.com --data-urlencode 'password=...' | jq -r .access_token)
+curl -X POST "$API_URL/admin/loads" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"agency":"ac-transit"}'
+```
+
+Use `--region us-east-1` for dev. Your user must be in both `busable` and `busable-admin`.
+
 ## Tests
+
+```sh
+cd src/api/Busable
+dotnet test Busable.slnx     # API auth: signs its own test tokens, needs no AWS or MongoDB
+```
 
 ```sh
 cd dataloaders

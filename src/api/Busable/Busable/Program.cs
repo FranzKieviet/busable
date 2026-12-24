@@ -106,6 +106,11 @@ static string MaskConnectionString(string connectionString)
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    // Swagger UI at /swagger, reading the document MapOpenApi serves
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Busable API v1");
+    });
 }
 
 app.UseHttpsRedirection();

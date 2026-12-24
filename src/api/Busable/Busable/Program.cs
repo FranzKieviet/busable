@@ -101,8 +101,9 @@ else
     builder.Services.AddSingleton<IDataloaderInvoker, UnconfiguredDataloaderInvoker>();
 }
 
-// admin/* endpoints use the AdminOnly policy, which rejects every request until OAuth is added
-builder.Services.AddAdminAuthorization(builder.Environment);
+// Every endpoint needs a Cognito access token in the busable group; admin/* also needs busable-admin.
+// See Api/Auth/AdminAuthorization.cs.
+builder.Services.AddAdminAuthorization(builder.Environment, builder.Configuration);
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi(options =>
@@ -125,7 +126,7 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 static string? BuildMongoConnectionStringFromEnv()
 {

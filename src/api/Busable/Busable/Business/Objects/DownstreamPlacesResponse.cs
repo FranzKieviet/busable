@@ -12,6 +12,9 @@ namespace Busable.Business.Objects
 
         public string OriginStopId { get; set; } = string.Empty;
 
+        // FromMin of the next request that has stops, using the same length of time. Null at the end of the route.
+        public int? NextFromMin { get; set; }
+
         // Downstream stops in route order, each with the places closest to it
         public List<DownstreamStopPlaces> Stops { get; set; } = new List<DownstreamStopPlaces>();
     }

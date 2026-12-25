@@ -58,24 +58,28 @@ namespace Busable.Api.Controllers
         }
 
         /// <summary>
-        /// Get the stops within 15 minutes downstream of a stop on a route, in route order,
-        /// each with the places closest to it, sorted by popularity.
+        /// Get the stops downstream of a stop on a route, in route order, each with the places closest to it,
+        /// sorted by popularity. Covers one stretch of travel time; nextFromMin says where the next one with stops begins.
         /// </summary>
         /// <param name="stopId">Stop the rider boards at.</param>
         /// <param name="routeId">Route the rider takes from the stop.</param>
         /// <param name="distance">Search radius in meters around each downstream stop, 1 to 1000. 0 or omitted uses 250.</param>
+        /// <param name="fromMin">Only stops more than this many minutes away; 0 starts at the next stop.</param>
+        /// <param name="toMin">Only stops at most this many minutes away; up to 60 more than fromMin.</param>
         [HttpGet]
         [Route("places/downstream")]
         [ProducesResponseType<DownstreamPlacesResponse>(StatusCodes.Status200OK)]
         [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status400BadRequest)]
         [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<DownstreamPlacesResponse>> GetDownstreamPlaces([FromQuery] string stopId, [FromQuery] string routeId, [FromQuery] int distance)
+        public async Task<ActionResult<DownstreamPlacesResponse>> GetDownstreamPlaces([FromQuery] string stopId, [FromQuery] string routeId, [FromQuery] int distance, [FromQuery] int fromMin = 0, [FromQuery] int toMin = 15)
         {
             var downstreamPlacesRequest = new DownstreamPlacesRequest
             {
                 StopId = stopId,
                 RouteId = routeId,
-                MaxDistanceM = distance
+                MaxDistanceM = distance,
+                FromMin = fromMin,
+                ToMin = toMin
             };
 
             // Explicitly run data annotations validation since the request is created manually

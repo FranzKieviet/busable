@@ -1,4 +1,5 @@
 using Amazon.Lambda;
+using Microsoft.Extensions.Caching.Memory;
 using Busable.Api.Auth;
 using Busable.Business.Interfaces;
 using Busable.Business.Objects;
@@ -65,6 +66,17 @@ builder.Services.AddSingleton<ISearchStatsRepository>(sp =>
 builder.Services.AddScoped<IBusStopsService, BusStopsService>();
 builder.Services.AddScoped<IPlacesService, PlacesService>();
 builder.Services.AddScoped<ISearchStatsService, SearchStatsService>();
+
+// Walking routes come from Geoapify, with recent ones kept in memory. Without Geoapify:ApiKey only walking-route fails.
+builder.Services.AddMemoryCache(options => options.SizeLimit = 5000);
+builder.Services.AddHttpClient<GeoapifyWalkingRouteProvider>(client =>
+{
+    client.BaseAddress = new Uri("https://api.geoapify.com/");
+    client.Timeout = TimeSpan.FromSeconds(5);
+});
+builder.Services.AddTransient<IWalkingRouteProvider>(sp => new CachedWalkingRouteProvider(
+    sp.GetRequiredService<GeoapifyWalkingRouteProvider>(),
+    sp.GetRequiredService<IMemoryCache>()));
 
 // Agency loads (admin/loads). The agency list is read once at startup; a missing or invalid file stops the app.
 var agencyCatalog = AgencyCatalog.Load();

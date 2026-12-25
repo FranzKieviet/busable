@@ -13,7 +13,6 @@ namespace Busable.Data.Repositories
         private readonly IMongoDatabase _database;
         private readonly string _stopsCollectionName;
         private readonly string _routesCollectionName;
-        private const int MAX_TIME = 900; //15 mins in seconds
         private readonly ILogger<BusStopRepository> _logger;
 
         public BusStopRepository(IMongoDatabase database, string stopsCollectionName, string routesCollectionName, ILogger<BusStopRepository> logger)
@@ -46,7 +45,7 @@ namespace Busable.Data.Repositories
             return DistinctById(docs?.Select(doc => MapDocument(doc, latitude, longitude)) ?? Enumerable.Empty<BusStop>()).ToList<BusStop?>();
         }
 
-        public async Task<DownstreamRouteDbo> GetDownstreamStopsAsync(string targetRouteId, string originStopId)
+        public async Task<DownstreamRouteDbo> GetDownstreamStopsAsync(string targetRouteId, string originStopId, int maxTimeSec)
         {
             var pipeline = new BsonDocument[]
             {
@@ -141,7 +140,7 @@ namespace Busable.Data.Repositories
                                                     new BsonArray
                                                     {
                                                         "$matchedStop.cumulative_time_sec",
-                                                        MAX_TIME
+                                                        maxTimeSec
                                                     })
                                             })
                                     }

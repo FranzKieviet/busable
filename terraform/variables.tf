@@ -21,6 +21,13 @@ variable "gtfs_511_api_key" {
   default     = ""
 }
 
+variable "geoapify_api_key" {
+  type        = string
+  description = "Geoapify API key for walking routes (GitHub secret GEOAPIFY_API_KEY); without it /walking-route answers 503"
+  sensitive   = true
+  default     = ""
+}
+
 variable "image_tag" {
   type        = string
   description = "The container image tag to deploy (Git commit SHA)"

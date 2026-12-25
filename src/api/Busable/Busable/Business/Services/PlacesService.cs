@@ -37,7 +37,7 @@ namespace Busable.Business.Services
         {
             _logger.LogInformation("GetDownstreamPlacesAsync called with {@Request}", request);
 
-            var route = await _busStopsRepository.GetDownstreamStopsAsync(request.RouteId, request.StopId);
+            var route = await _busStopsRepository.GetDownstreamStopsAsync(request.RouteId, request.StopId, int.MaxValue);
             if (route == null)
             {
                 _logger.LogInformation("GetDownstreamPlacesAsync found no route {RouteId}", request.RouteId);
@@ -51,14 +51,21 @@ namespace Busable.Business.Services
                 OriginStopId = request.StopId
             };
 
-            var downstream = route.DownstreamStops ?? new List<OrderedStopDbo>();
+            var originTimeSec = route.OriginCumulativeTimeSec ?? 0;
+            // Downstream stops start right after the origin, so the next stop is 1 stop away
+            var allDownstream = (route.DownstreamStops ?? new List<OrderedStopDbo>())
+                .Select((s, i) => (s.StopId, TravelTimeSec: s.TravelTimeSec - originTimeSec, StopsAway: i + 1))
+                .ToList();
+            var downstream = allDownstream
+                .Where(s => (request.FromMin == 0 || s.TravelTimeSec > request.FromMin * 60) && s.TravelTimeSec <= request.ToMin * 60)
+                .ToList();
+            response.NextFromMin = GetNextFromMin(request, allDownstream.Select(s => s.TravelTimeSec));
+
             var stopsById = (await _busStopsRepository.GetBusStopsByIdsAsync(downstream.Select(d => d.StopId)))
                 .ToDictionary(s => s.Id);
 
-            var originTimeSec = route.OriginCumulativeTimeSec ?? 0;
             var stopsFromOrigin = new Dictionary<string, int>();
-            // Downstream stops start right after the origin, so the next stop is 1 stop away
-            foreach (var (orderedStop, index) in downstream.Select((s, i) => (s, i)))
+            foreach (var orderedStop in downstream)
             {
                 if (!stopsById.TryGetValue(orderedStop.StopId, out var stop))
                 {
@@ -72,9 +79,9 @@ namespace Busable.Business.Services
                     StopName = stop.Name,
                     Latitude = stop.Latitude,
                     Longitude = stop.Longitude,
-                    TravelTimeSec = orderedStop.TravelTimeSec - originTimeSec
+                    TravelTimeSec = orderedStop.TravelTimeSec
                 });
-                stopsFromOrigin[stop.Id] = index + 1;
+                stopsFromOrigin[stop.Id] = orderedStop.StopsAway;
             }
 
             var places = await _repository.GetPlacesNearAnyAsync(response.Stops.Select(s => (s.Latitude, s.Longitude)), request.MaxDistanceM);
@@ -116,5 +123,19 @@ namespace Busable.Business.Services
             return response;
         }
 
+        // Steps ahead by the request's length of time to the first stretch that has a stop, skipping empty ones
+        private static int? GetNextFromMin(DownstreamPlacesRequest request, IEnumerable<int> travelTimesSec)
+        {
+            var later = travelTimesSec.Where(t => t > request.ToMin * 60).ToList();
+            if (later.Count == 0)
+            {
+                return null;
+            }
+
+            var lengthMin = request.ToMin - request.FromMin;
+            // A stop exactly at the end of a stretch belongs to it, not to the next one
+            var emptyStretches = (later.Min() - request.ToMin * 60 - 1) / (lengthMin * 60);
+            return request.ToMin + emptyStretches * lengthMin;
+        }
     }
 }

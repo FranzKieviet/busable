@@ -22,6 +22,7 @@ namespace Busable.Business.Services
             _logger.LogInformation("GetNearestAsync called with {@Request}", request);
             var stops = await _repository.GetNearestBusStopAsync(request.Latitude, request.Longitude, request.MaxDistanceM);
             _logger.LogInformation("GetNearestAsync retrieved {Count} stops", stops?.Count ?? 0);
+            await AddDestinationsAsync(stops);
 
             return new NearestBusStopsResponse()
             {
@@ -58,6 +59,8 @@ namespace Busable.Business.Services
                 }
             }
 
+            await AddDestinationsAsync(filteredStops);
+
             var response = new NearestBusStopsByLineResponse()
             {
                 BusStops = filteredStops,
@@ -67,6 +70,27 @@ namespace Busable.Business.Services
             _logger.LogInformation("GetNearestByLineAsync completed. Filtered stops: {Count}, Unique routes: {Routes}", response.BusStops?.Count ?? 0, response.UniqueRoutesList?.Count ?? 0);
 
             return response;
+        }
+
+        /// <summary>Sets each route's Destination to the name of its last stop.</summary>
+        private async Task AddDestinationsAsync(List<BusStop?>? stops)
+        {
+            var routes = stops?.SelectMany(s => s?.Routes ?? []).ToList() ?? [];
+            if (routes.Count == 0)
+            {
+                return;
+            }
+
+            var lastStopIds = await _repository.GetLastStopIdsAsync(routes.Select(r => r.Id));
+            var lastStops = await _repository.GetBusStopsByIdsAsync(lastStopIds.Values);
+            var names = lastStops.ToDictionary(s => s.Id, s => s.Name);
+            foreach (var route in routes)
+            {
+                if (lastStopIds.TryGetValue(route.Id, out var stopId) && names.TryGetValue(stopId, out var name) && name.Length > 0)
+                {
+                    route.Destination = name;
+                }
+            }
         }
 
         public async Task<DownstreamRouteResponse> GetDownstreamBusStops(Origin request)

@@ -14,6 +14,13 @@ variable "mongodb_uri" {
   sensitive   = true
 }
 
+variable "gtfs_511_api_key" {
+  type        = string
+  description = "511.org API key, needed to download Bay Area agencies' GTFS feeds (GitHub secret GTFS_511_API_KEY)"
+  sensitive   = true
+  default     = ""
+}
+
 variable "image_tag" {
   type        = string
   description = "The container image tag to deploy (Git commit SHA)"

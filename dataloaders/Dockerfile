@@ -22,5 +22,12 @@ COPY lib/ ./lib/
 COPY transit_dataloader/ ./transit_dataloader/
 COPY place_dataloader/ ./place_dataloader/
 
+# The agency list is shared with the API and lives at the repo root (agencies/), outside this build
+# context, so it comes in from a named build context:
+#   docker build --build-context agencies=../agencies -t busable-dataloader .
+# CI passes the same context (.github/workflows/infra.yml). The build fails if the list is missing or invalid.
+COPY --from=agencies agencies.json ./agencies.json
+RUN python -c "from lib.agencies import load_agencies; print(len(load_agencies()), 'agencies')"
+
 # Set the CMD to your file name and handler function name: <filename>.<handler_function>
 CMD [ "main.lambda_handler" ]

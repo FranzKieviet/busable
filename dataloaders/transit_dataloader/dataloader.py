@@ -1,23 +1,21 @@
-import csv
 import hashlib
-import io
-import os
 import sys
-import urllib.parse
 from datetime import datetime
 from pathlib import Path
-
-import boto3
-import botocore
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from lib.mongodb import load_agency_transit_data
+from lib.mongodb import load_agency_transit_data, STOPS_COLLECTION_NAME, ROUTES_COLLECTION_NAME
+from transit_dataloader.gtfs_feed import GtfsFeed
 
-### For local testing: 
+# The loader functions below raise on bad data rather than returning partial results:
+# a failed load must be recorded as failed and leave the live data in place.
+
+### For local testing: loads the copy of the AC Transit feed in data/ (see main)
 AGENCY = "ac-transit"
+LOCAL_DATA_DIR = Path(__file__).parent / "data"
 ROUTE_COLOR_PALETTE = [
     # --- Red & Crimson (1-10) ---
     "#E6194B", "#C8102E", "#9A0007", "#D32F2F", "#B71C1C",
@@ -60,40 +58,6 @@ ROUTE_COLOR_PALETTE = [
     "#4A3B32", "#5B3A29", "#3B2F2F", "#4A0E17", "#31111D",
 ]
 
-### Place GTFS files in a folder called "data" in the same directory as this script
-
-def load_file(agency, gtfsFileName, path=None):
-    base = Path(path) if path else Path(__file__).parent / "data"
-    agency_stem = Path(agency).stem
-    agency_name = agency_stem.split("_", 1)[0]
-    file_path = base / agency_name / f"{gtfsFileName}.txt"
-
-    # 1) try local file
-    if file_path.exists():
-        with file_path.open(newline="", encoding="utf-8-sig") as fh:
-            reader = csv.DictReader(fh)
-            for row in reader:
-                yield row
-        return
-
-    # 2) Try S3 under imports/{agency_name}/{gtfsFileName}.txt
-    s3_bucket = globals().get("_S3_BUCKET")
-    s3_key = f"imports/{agency_name}/{gtfsFileName}.txt"
-    if not s3_bucket:
-        raise FileNotFoundError(f"No such file or directory: {file_path} and no S3 bucket configured for {s3_key}")
-
-    s3 = boto3.client("s3")
-    try:
-        obj = s3.get_object(Bucket=s3_bucket, Key=s3_key)
-        # Stream the body instead of reading it into memory, stop_times for large agencies (e.g. LA Metro) is hundreds of MB
-        # utf-8-sig drops the byte order mark some feeds (e.g. OCTA) start with
-        fh = io.TextIOWrapper(obj["Body"], encoding="utf-8-sig", newline="")
-        reader = csv.DictReader(fh)
-        for row in reader:
-            yield row
-    except botocore.exceptions.ClientError as e:
-        raise FileNotFoundError(f"No such file or directory in S3: s3://{s3_bucket}/{s3_key} ({e})")
-
 
 def get_id(agency, type, id, direction_id=None):
     if direction_id is not None:
@@ -109,7 +73,7 @@ def get_route_color(route):
     digest = hashlib.md5(route["route_id"].encode("utf-8")).hexdigest()
     return ROUTE_COLOR_PALETTE[int(digest, 16) % len(ROUTE_COLOR_PALETTE)]
 
-def process_routes(agency):
+def process_routes(agency, feed):
     """
     Creates routes:
     {
@@ -121,23 +85,19 @@ def process_routes(agency):
         }
     }
     """
-    try:
-        routes = {}
-        for route in load_file(agency=agency, gtfsFileName="routes", path=None):
-            new_route = {}
-            new_route_id = get_id(agency, "route", route["route_id"])
-            new_route["_id"] = new_route_id
-            new_route["route_short_name"] = route["route_short_name"]
-            new_route["route_long_name"] = route["route_long_name"]
-            new_route["route_color"] = get_route_color(route)
-            routes[route["route_id"]] = new_route
-        print(f"Processed {len(routes)} routes for agency {agency}")
-        return routes
-    except Exception as e:
-        print(f"Error processing routes for agency {agency}: {e}")
-        return {}
+    routes = {}
+    for route in feed.rows("routes"):
+        new_route = {}
+        new_route_id = get_id(agency, "route", route["route_id"])
+        new_route["_id"] = new_route_id
+        new_route["route_short_name"] = route["route_short_name"]
+        new_route["route_long_name"] = route["route_long_name"]
+        new_route["route_color"] = get_route_color(route)
+        routes[route["route_id"]] = new_route
+    print(f"Processed {len(routes)} routes for agency {agency}")
+    return routes
 
-def process_trips(agency):
+def process_trips(agency, feed):
     """
     Creates trips:
     {
@@ -145,15 +105,11 @@ def process_trips(agency):
         "route_id": "AC_7"
     }
     """
-    try:
-        trips = {}
-        for trip in load_file(agency=agency, gtfsFileName="trips", path=None):
-            trips[trip["trip_id"]] = get_id(agency, "route", trip["route_id"], trip["direction_id"])
-        print(f"Processed {len(trips)} trips for agency {agency}")
-        return trips
-    except Exception as e:
-        print(f"Error processing trips for agency {agency}: {e}")
-        return {}
+    trips = {}
+    for trip in feed.rows("trips"):
+        trips[trip["trip_id"]] = get_id(agency, "route", trip["route_id"], trip["direction_id"])
+    print(f"Processed {len(trips)} trips for agency {agency}")
+    return trips
 
 def seconds_to_time(total_seconds):
     """Converts total seconds to HH:MM:SS, hours can go past 24 like GTFS times."""
@@ -191,7 +147,7 @@ def fill_missing_times(trip_list):
             trip_list[i]["arrival_time"] = time
             trip_list[i]["departure_time"] = time
 
-def process_trip_times(agency, trips):
+def process_trip_times(agency, feed, trips):
     """
     Creates trips times:
     {
@@ -214,38 +170,34 @@ def process_trip_times(agency, trips):
     use a single representative trip per route and holding every stop_time runs out of memory
     for large agencies.
     """
-    try:
-        trip_times = {}
-        representative_trips = {}
-        #Process each time a bus stops at a stop, and add it to the trips dictionary
-        for trip_time in load_file(agency=agency, gtfsFileName="stop_times", path=None):
-            route_id = trips[trip_time["trip_id"]]
-            if representative_trips.setdefault(route_id, trip_time["trip_id"]) != trip_time["trip_id"]:
-                continue
-            new_trip_time ={
-                    "stop_id": get_id(agency, "stop", trip_time["stop_id"]),
-                    "arrival_time": trip_time["arrival_time"],
-                    "departure_time": trip_time["departure_time"],
-                    "route_id": route_id,
-                    "stop_sequence": int(trip_time["stop_sequence"]),
-                    "shape_dist_traveled": trip_time.get("shape_dist_traveled", "")
-                }
-            if trip_time["trip_id"] in trip_times:
-                trip_times[trip_time["trip_id"]].append(new_trip_time)
-            else:
-                trip_times[trip_time["trip_id"]] = [new_trip_time]
+    trip_times = {}
+    representative_trips = {}
+    #Process each time a bus stops at a stop, and add it to the trips dictionary
+    for trip_time in feed.rows("stop_times"):
+        route_id = trips[trip_time["trip_id"]]
+        if representative_trips.setdefault(route_id, trip_time["trip_id"]) != trip_time["trip_id"]:
+            continue
+        new_trip_time ={
+                "stop_id": get_id(agency, "stop", trip_time["stop_id"]),
+                "arrival_time": trip_time["arrival_time"],
+                "departure_time": trip_time["departure_time"],
+                "route_id": route_id,
+                "stop_sequence": int(trip_time["stop_sequence"]),
+                "shape_dist_traveled": trip_time.get("shape_dist_traveled", "")
+            }
+        if trip_time["trip_id"] in trip_times:
+            trip_times[trip_time["trip_id"]].append(new_trip_time)
+        else:
+            trip_times[trip_time["trip_id"]] = [new_trip_time]
 
-        #Sort the trips by stop sequence for each trip_id, some feeds leave times blank on non-timepoint stops
-        for trip_id in trip_times:
-            trip_times[trip_id] = sorted(trip_times[trip_id], key=lambda x: x["stop_sequence"])
-            fill_missing_times(trip_times[trip_id])
-        print(f"Processed {len(trip_times)} trips for agency {agency}")
-        return trip_times
-    except Exception as e:
-        print(f"Error processing trip times for agency {agency}: {e}")
-        return {}
+    #Sort the trips by stop sequence for each trip_id, some feeds leave times blank on non-timepoint stops
+    for trip_id in trip_times:
+        trip_times[trip_id] = sorted(trip_times[trip_id], key=lambda x: x["stop_sequence"])
+        fill_missing_times(trip_times[trip_id])
+    print(f"Processed {len(trip_times)} trips for agency {agency}")
+    return trip_times
 
-def create_basic_stops(agency):
+def create_basic_stops(agency, feed):
     """
     Creates basic stops:
     {
@@ -262,30 +214,26 @@ def create_basic_stops(agency):
         }
     }
     """
-    try:
-        stops = {}
+    stops = {}
 
-        for stop in load_file(agency=agency, gtfsFileName="stops", path=None):
-            new_stop = {}
-            new_stop_id = get_id(agency, "stop", stop["stop_id"])
-            new_stop["stop_id"] = new_stop_id
-            new_stop["stop_name"] = stop["stop_name"]
-            new_stop["agency"] = agency
-            new_stop["routes_served"] = []
-            new_stop["next_connections"] = []
+    for stop in feed.rows("stops"):
+        new_stop = {}
+        new_stop_id = get_id(agency, "stop", stop["stop_id"])
+        new_stop["stop_id"] = new_stop_id
+        new_stop["stop_name"] = stop["stop_name"]
+        new_stop["agency"] = agency
+        new_stop["routes_served"] = []
+        new_stop["next_connections"] = []
 
-            #Add location:
-            new_stop["location"] = {
-                "type": "Point",
-                "coordinates": [float(stop["stop_lon"]), float(stop["stop_lat"])]
-            }
-            stops[new_stop_id] = new_stop
-        print(f"Processed {len(stops)} stops for agency {agency}")
-        return stops
-    except Exception as e:
-        print(f"Error processing stops for agency {agency}: {e}")
-        return {}
-    
+        #Add location:
+        new_stop["location"] = {
+            "type": "Point",
+            "coordinates": [float(stop["stop_lon"]), float(stop["stop_lat"])]
+        }
+        stops[new_stop_id] = new_stop
+    print(f"Processed {len(stops)} stops for agency {agency}")
+    return stops
+
 def calculate_travel_time(departure_time, arrival_time):
     """
     Calculates the travel time in seconds between two times in the format HH:MM:SS.
@@ -302,107 +250,57 @@ def calculate_travel_time(departure_time, arrival_time):
         print(f"Error calculating travel time between {departure_time} and {arrival_time}: {e}")
         return 0
 
-def process_stops(agency):
-    try:
-        routes = process_routes(agency)
-        trips = process_trips(agency)
-        trip_times = process_trip_times(agency, trips)
-        stops = create_basic_stops(agency)
+def process_stops(agency, feed):
+    routes = process_routes(agency, feed)
+    trips = process_trips(agency, feed)
+    trip_times = process_trip_times(agency, feed, trips)
+    stops = create_basic_stops(agency, feed)
 
-        trip_gtfs_route_ids = {trip["trip_id"]: trip["route_id"] for trip in load_file(agency=agency, gtfsFileName="trips", path=None)}
+    trip_gtfs_route_ids = {trip["trip_id"]: trip["route_id"] for trip in feed.rows("trips")}
 
-        seen_routes = set()
+    seen_routes = set()
 
-        for trip_id, trip_list in trip_times.items():
-            # Skip this trip if we've already processed this route
-            route_id = trip_list[0]["route_id"] if trip_list else None
-            if route_id in seen_routes:
-                continue
-            seen_routes.add(route_id)
-            route = routes[trip_gtfs_route_ids[trip_id]]
+    for trip_id, trip_list in trip_times.items():
+        # Skip this trip if we've already processed this route
+        route_id = trip_list[0]["route_id"] if trip_list else None
+        if route_id in seen_routes:
+            continue
+        seen_routes.add(route_id)
+        route = routes[trip_gtfs_route_ids[trip_id]]
 
-            # trip_list is a list of stops for this trip, sorted by arrival time
-            for i, trip_stop in enumerate(trip_list):
-                stop_id = trip_stop["stop_id"]
+        # trip_list is a list of stops for this trip, sorted by arrival time
+        for i, trip_stop in enumerate(trip_list):
+            stop_id = trip_stop["stop_id"]
 
-                # Add route to routes_served if not already there
-                route_info = {
+            # Add route to routes_served if not already there
+            route_info = {
+                "route_id": route_id,
+                "route_short_name": route["route_short_name"],
+                "route_long_name": route["route_long_name"],
+                "route_color": route["route_color"]
+            }
+            if route_info not in stops[stop_id]["routes_served"]:
+                stops[stop_id]["routes_served"].append(route_info)
+
+            # Add the next stop connection
+            if i < len(trip_list) - 1:
+                next_stop = trip_list[i + 1]
+                next_stop_connection = {
+                    "stop_id": next_stop["stop_id"],
                     "route_id": route_id,
-                    "route_short_name": route["route_short_name"],
-                    "route_long_name": route["route_long_name"],
-                    "route_color": route["route_color"]
+                    "travel_time_sec": calculate_travel_time(trip_stop["departure_time"], next_stop["arrival_time"])
                 }
-                if route_info not in stops[stop_id]["routes_served"]:
-                    stops[stop_id]["routes_served"].append(route_info)
-                
-                # Add the next stop connection
-                if i < len(trip_list) - 1:
-                    next_stop = trip_list[i + 1]
-                    next_stop_connection = {
-                        "stop_id": next_stop["stop_id"],
-                        "route_id": route_id,
-                        "travel_time_sec": calculate_travel_time(trip_stop["departure_time"], next_stop["arrival_time"])
-                    }
-                    stops[stop_id]["next_connections"].append(next_stop_connection)
-                # Add the previous stop connection
-                if i > 0:
-                    prev_stop = trip_list[i - 1]
-                    prev_stop_connection = {
-                        "stop_id": prev_stop["stop_id"],
-                        "route_id": route_id,
-                        "travel_time_sec": calculate_travel_time(prev_stop["departure_time"], trip_stop["arrival_time"])
-                    }
-                    stops[stop_id]["next_connections"].append(prev_stop_connection)
-        return stops
-    except Exception as e:
-        print(f"Error processing stops for agency {agency}: {e}")
-        return {}
-
-def extract_s3_file_name(event):
-    detail = event.get("detail", {})
-    bucket = detail.get("bucket", {}).get("name")
-    key = detail.get("object", {}).get("key")
-    if key is None:
-        raise ValueError("Missing S3 object key in event")
-    key = urllib.parse.unquote_plus(key)
-    file_name = os.path.basename(key)
-    return bucket, key, file_name
-
-def delete_trigger_file(bucket, key):
-    s3 = boto3.client("s3")
-    try:
-        s3.delete_object(Bucket=bucket, Key=key)
-        print(f"Deleted trigger object s3://{bucket}/{key}")
-    except botocore.exceptions.ClientError as e:
-        print(f"Failed to delete trigger object s3://{bucket}/{key}: {e}")
-
-def lambda_handler(event, context):
-    try:
-        # When a file is dropped into the triggers folder,
-        # this function will be triggered, and will kick of the ingestion process.
-        bucket, key, file_name = extract_s3_file_name(event)
-
-        # expose bucket globally so load_file can fetch GTFS from imports/{agency} in S3
-        global _S3_BUCKET
-        _S3_BUCKET = bucket
-        
-        #Trigger files are name AGENCY-NAME_DATE.txt
-        print(f"Processing file {file_name}")
-        agency = file_name.split("_")[0]
-        stops = list(process_stops(agency).values())
-        routes = list(process_route_documents(agency).values())
-        print(f"Processed {len(stops)} stops for agency {agency}")
-
-        # Load inactive, then swap it in for this agency's current data
-        load_id = datetime.now().strftime("%Y%m%d_%H%M%S")
-        load_agency_transit_data(agency=agency, stops=stops, routes=routes, load_id=load_id)
-
-        # Only remove the trigger once the new data is live, so a failed load leaves it in place to retry
-        delete_trigger_file(bucket, key)
-
-    except Exception as e:
-        print(f"Error in lambda_handler: {e}")
-        raise
+                stops[stop_id]["next_connections"].append(next_stop_connection)
+            # Add the previous stop connection
+            if i > 0:
+                prev_stop = trip_list[i - 1]
+                prev_stop_connection = {
+                    "stop_id": prev_stop["stop_id"],
+                    "route_id": route_id,
+                    "travel_time_sec": calculate_travel_time(prev_stop["departure_time"], trip_stop["arrival_time"])
+                }
+                stops[stop_id]["next_connections"].append(prev_stop_connection)
+    return stops
 
 def time_to_seconds(hms):
     """Converts HH:MM:SS to total seconds."""
@@ -428,7 +326,12 @@ def get_direction_name(direction_id):
     return f"Direction {direction_id}"
 
 
-def process_route_documents(agency):
+def route_direction_id(agency, trip):
+    """The id of the routes document for a trip's route and direction, e.g. ac-transit_route_W_0."""
+    return get_id(agency, "route", trip["route_id"], str(trip.get("direction_id", "0")))
+
+
+def process_route_documents(agency, feed):
     """
     Creates route documents shaped like:
     {
@@ -443,76 +346,99 @@ def process_route_documents(agency):
         ]
     }
     """
-    try:
-        route_metadata = process_routes(agency)
-        trip_rows = {}
-        for trip in load_file(agency=agency, gtfsFileName="trips", path=None):
-            trip_rows[trip["trip_id"]] = trip
+    route_metadata = process_routes(agency, feed)
+    trip_rows = {}
+    for trip in feed.rows("trips"):
+        trip_rows[trip["trip_id"]] = trip
 
-        # Key by route and direction so process_trip_times keeps a trip for each direction
-        trip_times = process_trip_times(agency, {
-            trip_id: get_id(agency, "route", trip["route_id"], trip.get("direction_id", "0"))
-            for trip_id, trip in trip_rows.items()
-        })
-        route_docs = {}
-        seen_trip_paths = set()
+    # Key by route and direction so process_trip_times keeps a trip for each direction
+    trip_times = process_trip_times(agency, feed, {
+        trip_id: route_direction_id(agency, trip)
+        for trip_id, trip in trip_rows.items()
+    })
+    route_docs = {}
+    seen_trip_paths = set()
 
-        for trip_id, trip_stops in trip_times.items():
-            if not trip_stops:
-                continue
+    for trip_id, trip_stops in trip_times.items():
+        if not trip_stops:
+            continue
 
-            trip = trip_rows.get(trip_id)
-            if not trip:
-                continue
+        trip = trip_rows.get(trip_id)
+        if not trip:
+            continue
 
-            route_id = trip["route_id"]
-            route_meta = route_metadata.get(route_id, {})
-            route_short_name = route_meta.get("route_short_name") or trip.get("trip_short_name") or route_id
-            direction_id = trip.get("direction_id", "0")
-            route_key = (route_id, str(direction_id))
+        route_id = trip["route_id"]
+        route_meta = route_metadata.get(route_id, {})
+        route_short_name = route_meta.get("route_short_name") or trip.get("trip_short_name") or route_id
+        direction_id = trip.get("direction_id", "0")
+        route_key = (route_id, str(direction_id))
 
-            if route_key in seen_trip_paths:
-                continue
-            seen_trip_paths.add(route_key)
+        if route_key in seen_trip_paths:
+            continue
+        seen_trip_paths.add(route_key)
 
-            first_stop_time = time_to_seconds(trip_stops[0]["arrival_time"])
-            ordered_stops = []
-            for sequence, stop in enumerate(trip_stops):
-                cumulative_time_sec = max(0, time_to_seconds(stop["arrival_time"]) - first_stop_time)
-                ordered_stops.append({
-                    "stop_id":  stop["stop_id"],
-                    "sequence": sequence,
-                    "cumulative_time_sec": cumulative_time_sec,
-                })
+        first_stop_time = time_to_seconds(trip_stops[0]["arrival_time"])
+        ordered_stops = []
+        for sequence, stop in enumerate(trip_stops):
+            cumulative_time_sec = max(0, time_to_seconds(stop["arrival_time"]) - first_stop_time)
+            ordered_stops.append({
+                "stop_id":  stop["stop_id"],
+                "sequence": sequence,
+                "cumulative_time_sec": cumulative_time_sec,
+            })
 
-            # Same id format as routes_served on stops, so a route id from a stop finds its route document
-            doc_id = get_id(agency, "route", route_id, str(direction_id))
-            route_docs[doc_id] = {
-                "route_id": doc_id,
-                "agency": agency,
-                "route_short_name": route_short_name,
-                "route_color": route_meta.get("route_color") or get_route_color(trip),
-                "direction": get_direction_name(direction_id),
-                "ordered_stops": ordered_stops,
-            }
+        # Same id format as routes_served on stops, so a route id from a stop finds its route document
+        doc_id = route_direction_id(agency, trip)
+        route_docs[doc_id] = {
+            "route_id": doc_id,
+            "agency": agency,
+            "route_short_name": route_short_name,
+            "route_color": route_meta.get("route_color") or get_route_color(trip),
+            "direction": get_direction_name(direction_id),
+            "ordered_stops": ordered_stops,
+        }
 
-        print(f"Processed {len(route_docs)} route documents for agency {agency}")
-        return route_docs
-    except Exception as e:
-        print(f"Error processing route documents for agency {agency}: {e}")
-        return {}
+    print(f"Processed {len(route_docs)} route documents for agency {agency}")
+    return route_docs
+
+
+def build_agency_documents(agency, feed, warnings=None):
+    """
+    Builds the new documents for one agency: {collection name: [documents]}.
+    Every agency gets fares; agencies on the timetable allowlist also get patterns and trips. Every agency's documents
+    include all of these collections (empty where there is nothing), so a load always replaces all of the agency's
+    data at once.
+    """
+    # Imported here: timetables and fares build on the helpers in this module
+    from transit_dataloader.timetables import (
+        TIMETABLE_AGENCIES, PATTERNS_COLLECTION_NAME, TRIPS_COLLECTION_NAME, build_timetables,
+    )
+    from transit_dataloader.fares import FARES_COLLECTION_NAME, build_fares
+
+    warnings = [] if warnings is None else warnings
+    stops = list(process_stops(agency, feed).values())
+    routes = list(process_route_documents(agency, feed).values())
+    patterns, trips = build_timetables(agency, feed, warnings) if agency in TIMETABLE_AGENCIES else ([], [])
+    fares = build_fares(agency, feed, routes, warnings)
+    return {
+        STOPS_COLLECTION_NAME: stops,
+        ROUTES_COLLECTION_NAME: routes,
+        PATTERNS_COLLECTION_NAME: patterns,
+        TRIPS_COLLECTION_NAME: trips,
+        FARES_COLLECTION_NAME: fares,
+    }
+
 
 def main():
-    #Create new data version:
+    """Loads the AC Transit feed in data/ straight into Mongo, without a load_runs record. For local testing."""
     data_version = datetime.now().strftime("%Y%m%d_%H%M%S")
+    warnings = []
+    with GtfsFeed.from_directory(LOCAL_DATA_DIR / AGENCY) as feed:
+        docs = build_agency_documents(AGENCY, feed, warnings)
+    for warning in warnings:
+        print(f"Warning: {warning}")
+    load_agency_transit_data(agency=AGENCY, docs_by_collection_name=docs, load_id=data_version)
 
-    # Simulating your routing/stop dictionaries
-    stops = list(process_stops(AGENCY).values())
-    routes = list(process_route_documents(AGENCY).values())
 
-    # Run the upload
-    load_agency_transit_data(agency=AGENCY, stops=stops, routes=routes, load_id=data_version)
-    
 if __name__ == "__main__":
     main()
-

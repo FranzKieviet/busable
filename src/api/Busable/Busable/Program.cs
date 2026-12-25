@@ -1,5 +1,10 @@
+using Amazon.Lambda;
+using Busable.Api.Auth;
 using Busable.Business.Interfaces;
+using Busable.Business.Objects;
 using Busable.Business.Services;
+using Microsoft.OpenApi;
+using System.Text.Json.Nodes;
 using Busable.Data.Interfaces;
 using Busable.Data.Repositories;
 using MongoDB.Driver;
@@ -61,14 +66,67 @@ builder.Services.AddScoped<IBusStopsService, BusStopsService>();
 builder.Services.AddScoped<IPlacesService, PlacesService>();
 builder.Services.AddScoped<ISearchStatsService, SearchStatsService>();
 
+// Agency loads (admin/loads). The agency list is read once at startup; a missing or invalid file stops the app.
+var agencyCatalog = AgencyCatalog.Load();
+builder.Services.AddSingleton(agencyCatalog);
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ILoadRunsRepository>(sp =>
+    new LoadRunsRepository(sp.GetRequiredService<IMongoDatabase>(), sp.GetRequiredService<ILogger<LoadRunsRepository>>()));
+builder.Services.AddScoped<ILoadRunsService, LoadRunsService>();
+
+// The deployed API invokes the dataloader Lambda asynchronously (Terraform sets DATALOADER_FUNCTION_NAME).
+// Local Development can instead post the same event to a dataloader running on this machine (scripts/docker-compose.yml).
+var dataloaderFunctionName = Environment.GetEnvironmentVariable("DATALOADER_FUNCTION_NAME");
+var localDataloaderUrl = builder.Configuration["Dataloader:LocalInvokeUrl"];
+if (AdminAuthorization.IsLocalDevelopment(builder.Environment) && !string.IsNullOrWhiteSpace(localDataloaderUrl))
+{
+    builder.Services.AddSingleton<IDataloaderInvoker>(sp => new LocalHttpDataloaderInvoker(
+        // The local emulator answers only when the load is done, which can take many minutes
+        new HttpClient { Timeout = Timeout.InfiniteTimeSpan },
+        new Uri(localDataloaderUrl),
+        sp.GetRequiredService<ILoadRunsRepository>(),
+        sp.GetRequiredService<TimeProvider>(),
+        sp.GetRequiredService<ILogger<LocalHttpDataloaderInvoker>>()));
+}
+else if (!string.IsNullOrWhiteSpace(dataloaderFunctionName))
+{
+    builder.Services.AddSingleton<IAmazonLambda>(_ => new AmazonLambdaClient());
+    builder.Services.AddSingleton<IDataloaderInvoker>(sp => new LambdaDataloaderInvoker(
+        sp.GetRequiredService<IAmazonLambda>(),
+        dataloaderFunctionName,
+        sp.GetRequiredService<ILogger<LambdaDataloaderInvoker>>()));
+}
+else
+{
+    builder.Services.AddSingleton<IDataloaderInvoker, UnconfiguredDataloaderInvoker>();
+}
+
+// Every endpoint needs a Cognito access token in the busable group; admin/* also needs busable-admin.
+// See Api/Auth/AdminAuthorization.cs.
+builder.Services.AddAdminAuthorization(builder.Environment, builder.Configuration);
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    // Document the agency field of POST admin/loads as an enum of the ids in agencies.json
+    options.AddSchemaTransformer((schema, context, _) =>
+    {
+        if (context.JsonTypeInfo.Type == typeof(StartLoadRequest)
+            && schema.Properties is not null
+            && schema.Properties.TryGetValue("agency", out var agencySchema)
+            && agencySchema is OpenApiSchema agencyProperty)
+        {
+            agencyProperty.Enum = agencyCatalog.Ids.Select(id => (JsonNode)JsonValue.Create(id)!).ToList();
+        }
+        return Task.CompletedTask;
+    });
+});
 
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 static string? BuildMongoConnectionStringFromEnv()
 {
@@ -115,8 +173,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
 app.Run();
+
+// Lets the API tests (Busable.Tests) start the app with WebApplicationFactory<Program>
+public partial class Program { }

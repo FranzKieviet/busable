@@ -12,11 +12,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
     <PackageReference Include="MongoDB.Bson" Version="3.10.0" />
     <PackageReference Include="MongoDB.Driver" Version="3.10.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
+    <PackageReference Include="AWSSDK.Lambda" Version="4.1.101.1" />
+  </ItemGroup>
+
+  <!-- The agency list is shared with the dataloader and lives at the repo root. For local runs it is copied next to
+       the app; the Docker build has no access to it here and copies it in from a named build context instead (see Dockerfile). -->
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\..\..\agencies\agencies.json')">
+    <None Include="$(MSBuildThisFileDirectory)..\..\..\..\agencies\agencies.json" Link="agencies.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
 

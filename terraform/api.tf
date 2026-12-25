@@ -13,11 +13,17 @@ resource "aws_lambda_function" "busable_api" {
   environment {
     variables = {
       Mongo__ConnectionString = var.mongodb_uri
-      Mongo__DatabaseName     = "busable"
-      # Dev and prod share the database, so each counts searches in its own collection
+      Mongo__DatabaseName     = local.database_name
+      # Each environment counts searches in its own collection
       MONGO__SEARCH_STATS_COLLECTION_NAME = local.search_stats_collection
-      ASPNETCORE_ENVIRONMENT              = "Production"
-      ASPNETCORE_URLS                     = "http://+:8080"
+      # Must stay Production: the admin endpoints' fake Development admin is only for local runs
+      ASPNETCORE_ENVIRONMENT = "Production"
+      ASPNETCORE_URLS        = "http://+:8080"
+      # POST /admin/loads invokes this function asynchronously
+      DATALOADER_FUNCTION_NAME = aws_lambda_function.dataloader.function_name
+      # Shared Cognito auth from franzkieviet-infra; the API accepts only its access tokens
+      Auth__Issuer   = data.aws_ssm_parameter.auth_issuer.value
+      Auth__ClientId = data.aws_ssm_parameter.auth_client_id.value
     }
   }
 

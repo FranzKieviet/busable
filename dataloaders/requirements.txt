@@ -4,3 +4,5 @@ pymongo==4.17.0
 duckdb
 numpy
 pandas
+requests
+tzdata

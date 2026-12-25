@@ -20,6 +20,9 @@ on:
         required: true
       MONGODB_URI:
         required: true
+      # Bay Area agency loads need it; without it those loads fail with a clear error
+      GTFS_511_API_KEY:
+        required: false
 
 jobs:
   terraform:
@@ -27,6 +30,7 @@ jobs:
 
     env:
       TF_VAR_mongodb_uri: ${{ secrets.MONGODB_URI }}
+      TF_VAR_gtfs_511_api_key: ${{ secrets.GTFS_511_API_KEY }}
 
     defaults:
       run:
@@ -84,6 +88,9 @@ jobs:
         with:
           context: ./src/api/Busable
           file: ./src/api/Busable/Busable/Dockerfile
+          # agencies.json is shared by both images and lives outside both build contexts
+          build-contexts: |
+            agencies=./agencies
           platforms: linux/amd64
           push: true
           no-cache: true
@@ -98,6 +105,8 @@ jobs:
         with:
           context: ./dataloaders
           file: ./dataloaders/Dockerfile
+          build-contexts: |
+            agencies=./agencies
           platforms: linux/amd64
           push: true
           no-cache: true

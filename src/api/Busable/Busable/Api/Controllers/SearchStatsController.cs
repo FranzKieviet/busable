@@ -17,11 +17,12 @@ namespace Busable.Api.Controllers
             _logger.LogInformation("SearchStatsController initialized");
         }
 
-        /***
-         Input: none
-         Response: The total number of searches made on Busable (calls to bus-stops/nearest-stops
-            without uniqueOnly), shown on the home page
-         ***/
+        /// <summary>
+        /// Get the total number of searches made on Busable, shown on the home page.
+        /// </summary>
+        /// <remarks>
+        /// A search is a call to bus-stops/nearest-stops without uniqueOnly.
+        /// </remarks>
 
         [HttpGet]
         [Route("stats/searches")]

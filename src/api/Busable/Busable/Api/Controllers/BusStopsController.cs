@@ -1,3 +1,4 @@
+using Busable.Api.Models;
 using Busable.Business.Interfaces;
 using Busable.Business.Objects;
 using Microsoft.AspNetCore.Mvc;
@@ -21,15 +22,22 @@ namespace Busable.Api.Controllers
             _logger.LogInformation("BusStopsController initialized");
         }
 
-        /***
-         Input: Location object 
-         Response: List of bus stops sorted by distance from the input location.
-            If uniqueOnly is true, only the nearest stop for each unique route is returned, along with the list of unique routes.
-            //TODO Write better docs here :)
-         ***/
-
+        /// <summary>
+        /// Get the bus stops nearest a location, sorted by distance.
+        /// </summary>
+        /// <remarks>
+        /// If uniqueOnly is true, only the nearest stop for each route is returned, and the response
+        /// also carries uniqueRoutesList (see NearestBusStopsByLineResponse).
+        /// Calls without uniqueOnly count toward the search total in stats/searches.
+        /// </remarks>
+        /// <param name="longitude">Longitude in decimal degrees; must be in California.</param>
+        /// <param name="latitude">Latitude in decimal degrees; must be in California.</param>
+        /// <param name="distance">Search radius in meters, 1 to 5000. 0 or omitted uses 500.</param>
+        /// <param name="uniqueOnly">Return only the nearest stop per route.</param>
         [HttpGet]
         [Route("bus-stops/nearest-stops")]
+        [ProducesResponseType<NearestBusStopsByLineResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<NearestBusStopsResponse>> GetNearestBusStops([FromQuery] double longitude, [FromQuery] double latitude, [FromQuery] int distance, [FromQuery] bool uniqueOnly = false)
         {
             var nearestBusStopsRequest = new Origin
@@ -46,8 +54,8 @@ namespace Busable.Api.Controllers
             {
                 _logger.LogWarning("Validation failed for GetNearestBusStops request: {@Request} - Errors: {@Errors}", nearestBusStopsRequest, validationResults.Select(r => r.ErrorMessage));
                 // Return 400 with validation error messages
-                var errors = validationResults.Select(r => new { r.ErrorMessage, Members = r.MemberNames.ToArray() });
-                return BadRequest(new { Errors = errors });
+                var errors = validationResults.Select(r => new ApiError { ErrorMessage = r.ErrorMessage, Members = r.MemberNames.ToArray() }).ToList();
+                return BadRequest(new ApiErrorResponse { Errors = errors });
             }
 
             _logger.LogInformation("GetNearestBusStops called with {@Request}, uniqueOnly: {UniqueOnly}", nearestBusStopsRequest, uniqueOnly);
@@ -65,9 +73,17 @@ namespace Busable.Api.Controllers
             return Ok(response);
         }
 
+        /// <summary>
+        /// Get, for each route serving the stops near a location, the stops downstream of the nearest stop.
+        /// </summary>
+        /// <param name="longitude">Longitude in decimal degrees; must be in California.</param>
+        /// <param name="latitude">Latitude in decimal degrees; must be in California.</param>
+        /// <param name="distance">Search radius in meters, 1 to 5000. 0 or omitted uses 500.</param>
         [HttpGet]
         [Route("bus-stops/downstream-stops-by-line")]
-        public async Task<ActionResult<NearestBusStopsResponse>> GetDownstreamBusStopsByLine([FromQuery] double longitude, [FromQuery] double latitude, [FromQuery] int distance)
+        [ProducesResponseType<DownstreamRouteResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<DownstreamRouteResponse>> GetDownstreamBusStopsByLine([FromQuery] double longitude, [FromQuery] double latitude, [FromQuery] int distance)
         {
 
             var nearestBusStopsRequest = new Origin
@@ -84,8 +100,8 @@ namespace Busable.Api.Controllers
             {
                 _logger.LogWarning("Validation failed for GetDownstreamBusStopsByLine request: {@Request} - Errors: {@Errors}", nearestBusStopsRequest, validationResults.Select(r => r.ErrorMessage));
                 // Return 400 with validation error messages
-                var errors = validationResults.Select(r => new { r.ErrorMessage, Members = r.MemberNames.ToArray() });
-                return BadRequest(new { Errors = errors });
+                var errors = validationResults.Select(r => new ApiError { ErrorMessage = r.ErrorMessage, Members = r.MemberNames.ToArray() }).ToList();
+                return BadRequest(new ApiErrorResponse { Errors = errors });
             }
 
             _logger.LogInformation("GetDownstreamBusStopsByLine called with {@Request}", nearestBusStopsRequest);

@@ -43,6 +43,9 @@ services:
       - MONGO_USER=admin
       - MONGO_PASSWORD=devpassword
       - MONGO_HOST=busable-local-mongo
+      # Local only: Development signs every request in as a fake admin, so no Cognito token or Auth__* settings
+      # are needed. Outside Development the API refuses to start without Auth__Issuer and Auth__ClientId.
+      - ASPNETCORE_ENVIRONMENT=Development
     # Optionally publish ports if you need to access the app from the host
     # ports:
     #   - "32768:8080"

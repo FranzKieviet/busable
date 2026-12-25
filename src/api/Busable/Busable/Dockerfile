@@ -31,4 +31,9 @@ ENV AWS_LWA_PORT=8080
 ENV AWS_LWA_READINESS_CHECK_PATH=/health
 WORKDIR /app
 COPY --from=publish /app/publish .
+# The agency list is shared with the dataloader and lives at the repo root (agencies/), outside this build context,
+# so it comes in from a named build context (from src/api/Busable):
+#   docker build --build-context agencies=../../../agencies -f Busable/Dockerfile -t busable-api .
+# CI passes the same context (.github/workflows/infra.yml). The app refuses to start without it.
+COPY --from=agencies agencies.json ./agencies.json
 ENTRYPOINT ["dotnet", "Busable.dll"]

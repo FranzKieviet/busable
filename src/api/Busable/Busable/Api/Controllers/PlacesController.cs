@@ -1,4 +1,5 @@
-﻿using Busable.Business.Interfaces;
+﻿using Busable.Api.Models;
+using Busable.Business.Interfaces;
 using Busable.Business.Objects;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -20,15 +21,17 @@ namespace Busable.Api.Controllers
             _logger.LogInformation("PlacesController initialized");
         }
 
-        /***
-         Input: Location object 
-         Response: List of bus stops sorted by distance from the input location
-            //TODO Write better docs here :)
-         ***/
-
+        /// <summary>
+        /// Get the places nearest a location, sorted by distance.
+        /// </summary>
+        /// <param name="longitude">Longitude in decimal degrees; must be in California.</param>
+        /// <param name="latitude">Latitude in decimal degrees; must be in California.</param>
+        /// <param name="distance">Search radius in meters, 1 to 5000. 0 or omitted uses 500.</param>
         [HttpGet]
         [Route("places/nearest")]
-        public async Task<ActionResult<NearestBusStopsResponse>> SearchNearestPlaces([FromQuery] double longitude, [FromQuery] double latitude, [FromQuery] int distance)
+        [ProducesResponseType<NearestPlacesResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<NearestPlacesResponse>> SearchNearestPlaces([FromQuery] double longitude, [FromQuery] double latitude, [FromQuery] int distance)
         {
             var nearestPlaceRequest = new Origin
             {
@@ -44,8 +47,8 @@ namespace Busable.Api.Controllers
             {
                 _logger.LogWarning("Validation failed for SearchNearestPlaces request: {@Request} - Errors: {@Errors}", nearestPlaceRequest, validationResults.Select(r => r.ErrorMessage));
                 // Return 400 with validation error messages
-                var errors = validationResults.Select(r => new { r.ErrorMessage, Members = r.MemberNames.ToArray() });
-                return BadRequest(new { Errors = errors });
+                var errors = validationResults.Select(r => new ApiError { ErrorMessage = r.ErrorMessage, Members = r.MemberNames.ToArray() }).ToList();
+                return BadRequest(new ApiErrorResponse { Errors = errors });
             }
 
             _logger.LogInformation("SearchNearestPlaces called with {@Request}", nearestPlaceRequest);
@@ -54,14 +57,18 @@ namespace Busable.Api.Controllers
             return Ok(response);
         }
 
-        /***
-         Input: Stop id and route id the rider boards, and an optional distance (meters) to search around each stop
-         Response: The stops within 15 minutes downstream of the given stop on the route, in route order,
-            each with the places closest to it, sorted by popularity
-         ***/
-
+        /// <summary>
+        /// Get the stops within 15 minutes downstream of a stop on a route, in route order,
+        /// each with the places closest to it, sorted by popularity.
+        /// </summary>
+        /// <param name="stopId">Stop the rider boards at.</param>
+        /// <param name="routeId">Route the rider takes from the stop.</param>
+        /// <param name="distance">Search radius in meters around each downstream stop, 1 to 1000. 0 or omitted uses 250.</param>
         [HttpGet]
         [Route("places/downstream")]
+        [ProducesResponseType<DownstreamPlacesResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<DownstreamPlacesResponse>> GetDownstreamPlaces([FromQuery] string stopId, [FromQuery] string routeId, [FromQuery] int distance)
         {
             var downstreamPlacesRequest = new DownstreamPlacesRequest
@@ -78,15 +85,15 @@ namespace Busable.Api.Controllers
             {
                 _logger.LogWarning("Validation failed for GetDownstreamPlaces request: {@Request} - Errors: {@Errors}", downstreamPlacesRequest, validationResults.Select(r => r.ErrorMessage));
                 // Return 400 with validation error messages
-                var errors = validationResults.Select(r => new { r.ErrorMessage, Members = r.MemberNames.ToArray() });
-                return BadRequest(new { Errors = errors });
+                var errors = validationResults.Select(r => new ApiError { ErrorMessage = r.ErrorMessage, Members = r.MemberNames.ToArray() }).ToList();
+                return BadRequest(new ApiErrorResponse { Errors = errors });
             }
 
             _logger.LogInformation("GetDownstreamPlaces called with {@Request}", downstreamPlacesRequest);
             var response = await _service.GetDownstreamPlacesAsync(downstreamPlacesRequest);
             if (response == null)
             {
-                return NotFound(new { Errors = new[] { new { ErrorMessage = $"Route '{routeId}' was not found." } } });
+                return NotFound(new ApiErrorResponse { Errors = { new ApiError { ErrorMessage = $"Route '{routeId}' was not found." } } });
             }
 
             _logger.LogInformation("GetDownstreamPlaces completed. Returned {Count} downstream stops", response.Stops.Count);

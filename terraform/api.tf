@@ -21,6 +21,8 @@ resource "aws_lambda_function" "busable_api" {
       ASPNETCORE_URLS        = "http://+:8080"
       # POST /admin/loads invokes this function asynchronously
       DATALOADER_FUNCTION_NAME = aws_lambda_function.dataloader.function_name
+      # GET /walking-route looks routes up with it
+      Geoapify__ApiKey = var.geoapify_api_key
       # Shared Cognito auth from franzkieviet-infra; the API accepts only its access tokens
       Auth__Issuer   = data.aws_ssm_parameter.auth_issuer.value
       Auth__ClientId = data.aws_ssm_parameter.auth_client_id.value

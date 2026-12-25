@@ -23,6 +23,9 @@ on:
       # Bay Area agency loads need it; without it those loads fail with a clear error
       GTFS_511_API_KEY:
         required: false
+      # Walking routes need it; without it the API answers 503 for them
+      GEOAPIFY_API_KEY:
+        required: false
 
 jobs:
   terraform:
@@ -31,6 +34,7 @@ jobs:
     env:
       TF_VAR_mongodb_uri: ${{ secrets.MONGODB_URI }}
       TF_VAR_gtfs_511_api_key: ${{ secrets.GTFS_511_API_KEY }}
+      TF_VAR_geoapify_api_key: ${{ secrets.GEOAPIFY_API_KEY }}
 
     defaults:
       run:

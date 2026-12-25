@@ -35,7 +35,7 @@ namespace Busable.Business.Objects
             return errors;
         }
 
-        private bool IsInCaliforniaBoundingBox(double latitude, double longitude)
+        public static bool IsInCaliforniaBoundingBox(double latitude, double longitude)
         {
             // California's rough lat/long box limits
             return (latitude >= 32.5 && latitude <= 42.0) &&

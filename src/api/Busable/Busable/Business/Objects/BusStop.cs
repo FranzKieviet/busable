@@ -17,6 +17,8 @@
         public string LongName { get; init; } = string.Empty;
         public string ShortName { get; init; } = string.Empty;
         public string Color { get; init; } = string.Empty;
+        /// <summary>Name of the last stop in this route's direction; null if it isn't known.</summary>
+        public string? Destination { get; set; }
     }
 
 }

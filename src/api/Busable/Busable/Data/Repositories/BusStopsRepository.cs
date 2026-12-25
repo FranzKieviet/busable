@@ -167,6 +167,30 @@ namespace Busable.Data.Repositories
             return DistinctById(docs.Select(doc => MapDocument(doc)));
         }
 
+        /// <summary>The id of the last stop of each route, by route id. Routes without stops are left out.</summary>
+        public async Task<Dictionary<string, string>> GetLastStopIdsAsync(IEnumerable<string> routeIds)
+        {
+            var ids = routeIds.Distinct().ToList();
+            var lastStopIds = new Dictionary<string, string>();
+            if (ids.Count == 0)
+            {
+                return lastStopIds;
+            }
+
+            var filter = Builders<BsonDocument>.Filter.And(Builders<BsonDocument>.Filter.In("route_id", ids), ActiveFilter);
+            var projection = Builders<BsonDocument>.Projection.Include("route_id").Slice("ordered_stops", -1);
+            var docs = await GetRoutesCollection().Find(filter).Project(projection).ToListAsync();
+            foreach (var doc in docs)
+            {
+                if (doc.TryGetValue("ordered_stops", out var stops) && stops.IsBsonArray && stops.AsBsonArray.Count > 0)
+                {
+                    // Like DistinctById, keep the first copy if a swap commits mid-read
+                    lastStopIds.TryAdd(doc["route_id"].AsString, stops.AsBsonArray[0]["stop_id"].AsString);
+                }
+            }
+            return lastStopIds;
+        }
+
         private static BusStop MapDocument(BsonDocument doc, double? sourceLatitude = null, double? sourceLongitude = null)
         {
             var id = doc.GetValue("stop_id", BsonValue.Create(string.Empty)).ToString();

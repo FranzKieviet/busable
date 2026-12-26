@@ -190,6 +190,29 @@ namespace Busable.Data.Repositories
             return lastStopIds;
         }
 
+        public async Task<Dictionary<string, List<string>>> GetOrderedStopIdsAsync(IEnumerable<string> routeIds)
+        {
+            var ids = routeIds.Distinct().ToList();
+            var stopIds = new Dictionary<string, List<string>>();
+            if (ids.Count == 0)
+            {
+                return stopIds;
+            }
+
+            var filter = Builders<BsonDocument>.Filter.And(Builders<BsonDocument>.Filter.In("route_id", ids), ActiveFilter);
+            var projection = Builders<BsonDocument>.Projection.Include("route_id").Include("ordered_stops.stop_id");
+            var docs = await GetRoutesCollection().Find(filter).Project(projection).ToListAsync();
+            foreach (var doc in docs)
+            {
+                if (doc.TryGetValue("ordered_stops", out var stops) && stops.IsBsonArray)
+                {
+                    // Like DistinctById, keep the first copy if a swap commits mid-read
+                    stopIds.TryAdd(doc["route_id"].AsString, stops.AsBsonArray.Select(s => s["stop_id"].AsString).ToList());
+                }
+            }
+            return stopIds;
+        }
+
         private static BusStop MapDocument(BsonDocument doc, double? sourceLatitude = null, double? sourceLongitude = null)
         {
             var id = doc.GetValue("stop_id", BsonValue.Create(string.Empty)).ToString();

@@ -1,18 +1,24 @@
 ﻿using Busable.Business.Interfaces;
 using Busable.Business.Objects;
 using Busable.Data.Interfaces;
+using Busable.Data.Utilities;
 using Microsoft.Extensions.Logging;
 
 namespace Busable.Business.Services
 {
     public class BusStopsService : IBusStopsService
     {
+        // How far a place can be from a stop to count, the same as places/downstream uses by default
+        private const int PlaceDistanceM = 250;
+
         private readonly IBusStopsRepository _repository;
+        private readonly IPlacesRepository _placesRepository;
         private readonly ILogger<BusStopsService> _logger;
 
-        public BusStopsService(IBusStopsRepository repository, ILogger<BusStopsService> logger)
+        public BusStopsService(IBusStopsRepository repository, IPlacesRepository placesRepository, ILogger<BusStopsService> logger)
         {
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+            _placesRepository = placesRepository ?? throw new ArgumentNullException(nameof(placesRepository));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _logger.LogInformation("BusStopsService initialized");
         }
@@ -22,7 +28,7 @@ namespace Busable.Business.Services
             _logger.LogInformation("GetNearestAsync called with {@Request}", request);
             var stops = await _repository.GetNearestBusStopAsync(request.Latitude, request.Longitude, request.MaxDistanceM);
             _logger.LogInformation("GetNearestAsync retrieved {Count} stops", stops?.Count ?? 0);
-            await AddDestinationsAsync(stops);
+            await Task.WhenAll(AddDestinationsAsync(stops), MarkNoPlacesAsync(stops));
 
             return new NearestBusStopsResponse()
             {
@@ -90,6 +96,72 @@ namespace Busable.Business.Services
                 {
                     route.Destination = name;
                 }
+            }
+        }
+
+        /// <summary>Sets NoPlaces on each stop that has routes.</summary>
+        private async Task MarkNoPlacesAsync(List<BusStop?>? stops)
+        {
+            var undecided = stops?.OfType<BusStop>().Where(s => s.Routes.Count > 0).ToList() ?? [];
+            if (undecided.Count == 0)
+            {
+                return;
+            }
+
+            var routeStops = await _repository.GetOrderedStopIdsAsync(undecided.SelectMany(s => s.Routes).Select(r => r.Id));
+            var nearbyIds = undecided.Select(s => s.Id).ToHashSet();
+            var lastNearby = routeStops.ToDictionary(r => r.Key, r => r.Value.FindLastIndex(nearbyIds.Contains));
+
+            // The stops reached from a stop on each of its routes. Those past all the nearby stops come first: every
+            // nearby stop on the route reaches them, so looking there usually settles all of them at once.
+            var reached = undecided.ToDictionary(s => s.Id, s => s.Routes
+                .Where(r => routeStops.ContainsKey(r.Id))
+                .Select(r => (Ids: routeStops[r.Id], From: routeStops[r.Id].IndexOf(s.Id) + 1, Last: lastNearby[r.Id]))
+                .Where(r => r.From > 0)
+                .Select(r => r.Ids.Skip(r.Last + 1).Concat(r.Ids.Take(r.Last + 1).Skip(r.From).Reverse()).ToList())
+                .ToList());
+
+            // Look a few stops farther along each route every round, until a stop reaches a place or its routes end
+            var placesAt = new Dictionary<string, HashSet<string>>();
+            for (var step = 1; undecided.Count > 0; step *= 2)
+            {
+                var needed = new HashSet<string>();
+                foreach (var stop in undecided)
+                {
+                    var routes = reached[stop.Id];
+                    var reachesPlace = routes.Any(ids => ids.Any(id => placesAt.TryGetValue(id, out var places) && places.Count > 0));
+                    var next = reachesPlace ? [] : routes.SelectMany(ids => ids.Where(id => !placesAt.ContainsKey(id)).Take(step)).ToList();
+                    if (next.Count == 0)
+                    {
+                        stop.NoPlaces = !reachesPlace;
+                    }
+                    needed.UnionWith(next);
+                }
+                undecided.RemoveAll(s => s.NoPlaces != null);
+                await AddPlacesAtAsync(needed, placesAt);
+            }
+        }
+
+        /// <summary>Adds the ids of the places near each stop to placesAt.</summary>
+        private async Task AddPlacesAtAsync(HashSet<string> stopIds, Dictionary<string, HashSet<string>> placesAt)
+        {
+            if (stopIds.Count == 0)
+            {
+                return;
+            }
+
+            var stops = await _repository.GetBusStopsByIdsAsync(stopIds);
+            var places = await _placesRepository.GetPlacesNearAnyAsync(stops.Select(s => (s.Latitude, s.Longitude)), PlaceDistanceM);
+            // Stops missing from the collection have no places
+            foreach (var id in stopIds)
+            {
+                placesAt[id] = [];
+            }
+            foreach (var stop in stops)
+            {
+                placesAt[stop.Id].UnionWith(places
+                    .Where(p => CoordinateCalculator.GetDistanceInMeters(stop.Latitude, stop.Longitude, p.Location.Coordinates[1], p.Location.Coordinates[0]) <= PlaceDistanceM)
+                    .Select(p => p.Id));
             }
         }
 

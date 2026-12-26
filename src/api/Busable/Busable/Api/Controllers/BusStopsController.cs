@@ -26,6 +26,7 @@ namespace Busable.Api.Controllers
         /// Get the bus stops nearest a location, sorted by distance.
         /// </summary>
         /// <remarks>
+        /// Each stop's noPlaces says whether its routes reach no places at all (null if the stop has no routes, or with uniqueOnly).
         /// If uniqueOnly is true, only the nearest stop for each route is returned, and the response
         /// also carries uniqueRoutesList (see NearestBusStopsByLineResponse).
         /// Calls count toward the search total in stats/searches, except with uniqueOnly or countSearch=false.

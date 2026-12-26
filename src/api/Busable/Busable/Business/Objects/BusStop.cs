@@ -9,6 +9,8 @@
         public double Latitude { get; init; }
         public double? DistanceM { get; init; }
         public List<RoutesServed> Routes { get; init; } = new List<RoutesServed>();
+        /// <summary>Whether the routes here reach no places at all, e.g. at the end of a line; null if it wasn't checked.</summary>
+        public bool? NoPlaces { get; set; }
     }
 
     public class RoutesServed

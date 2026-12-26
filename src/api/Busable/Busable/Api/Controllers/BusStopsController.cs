@@ -28,17 +28,18 @@ namespace Busable.Api.Controllers
         /// <remarks>
         /// If uniqueOnly is true, only the nearest stop for each route is returned, and the response
         /// also carries uniqueRoutesList (see NearestBusStopsByLineResponse).
-        /// Calls without uniqueOnly count toward the search total in stats/searches.
+        /// Calls count toward the search total in stats/searches, except with uniqueOnly or countSearch=false.
         /// </remarks>
         /// <param name="longitude">Longitude in decimal degrees; must be in California.</param>
         /// <param name="latitude">Latitude in decimal degrees; must be in California.</param>
         /// <param name="distance">Search radius in meters, 1 to 5000. 0 or omitted uses 500.</param>
         /// <param name="uniqueOnly">Return only the nearest stop per route.</param>
+        /// <param name="countSearch">False when repeating a search with another distance, so it isn't counted twice.</param>
         [HttpGet]
         [Route("bus-stops/nearest-stops")]
         [ProducesResponseType<NearestBusStopsByLineResponse>(StatusCodes.Status200OK)]
         [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<NearestBusStopsResponse>> GetNearestBusStops([FromQuery] double longitude, [FromQuery] double latitude, [FromQuery] int distance, [FromQuery] bool uniqueOnly = false)
+        public async Task<ActionResult<NearestBusStopsResponse>> GetNearestBusStops([FromQuery] double longitude, [FromQuery] double latitude, [FromQuery] int distance, [FromQuery] bool uniqueOnly = false, [FromQuery] bool countSearch = true)
         {
             var nearestBusStopsRequest = new Origin
             {
@@ -66,7 +67,7 @@ namespace Busable.Api.Controllers
 
             // A uniqueOnly call re-runs the same search with the "one stop per line" filter, so it is not a new search.
             // Awaited rather than fire-and-forget: Lambda can freeze the process as soon as the response is sent
-            if (!uniqueOnly)
+            if (!uniqueOnly && countSearch)
             {
                 await _searchStatsService.RecordSearchAsync();
             }

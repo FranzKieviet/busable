@@ -91,6 +91,7 @@ namespace Busable.Tests
 
             public Task<List<BusStop?>> GetNearestBusStopAsync(double latitude, double longitude, double maxDistanceM) => throw new NotImplementedException();
             public Task<Dictionary<string, string>> GetLastStopIdsAsync(IEnumerable<string> routeIds) => throw new NotImplementedException();
+            public Task<Dictionary<string, List<string>>> GetOrderedStopIdsAsync(IEnumerable<string> routeIds) => throw new NotImplementedException();
         }
 
         // One place at each stop

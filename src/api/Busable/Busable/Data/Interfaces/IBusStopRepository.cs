@@ -10,5 +10,7 @@ namespace Busable.Data.Interfaces
         Task<DownstreamRouteDbo> GetDownstreamStopsAsync(string targetRouteId, string originStopId, int maxTimeSec = 900);
         Task<List<BusStop>> GetBusStopsByIdsAsync(IEnumerable<string> stopIds);
         Task<Dictionary<string, string>> GetLastStopIdsAsync(IEnumerable<string> routeIds);
+        /// <summary>The ids of each route's stops in order, by route id.</summary>
+        Task<Dictionary<string, List<string>>> GetOrderedStopIdsAsync(IEnumerable<string> routeIds);
     }
 }
